@@ -11,8 +11,6 @@ A student has three classrooms left before the last bell. Walk the illustrated i
 - **[Reusable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. The distribution includes Godot's license and third-party notices.
 - **[GitHub releases](https://github.com/slawak/school-game/releases)** — download a versioned Web build or editable source ZIP.
 
-The [original hosted edition](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/) is also available.
-
 Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
 
 ## Controls
@@ -110,6 +108,6 @@ The driver observes a snapshot, chooses ordinary player actions, advances frames
 
 The Canvas playthrough passed all **nine subject × input combinations**. Reproduce the full matrix with `node tests/playthrough.mjs --matrix`. The tests observed both attacks from every teacher, separate touch releases while moving, checkpoint recovery, a controller stick dead zone, pause/resume, and stamps and the sound setting surviving a simulated reload. Door-tap coordinates passed at three stage sizes: 390×600, 844×285 and 960×540. Offscreen render checks inspected the corridor and classroom frames. These tests do not measure display latency or physical-device performance.
 
-The Godot driver lives in `game/qa/playthrough.gd`. [Watch its browser run](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/godot/?qa=1) to see a keyboard run through Math, multitouch through Music, and a controller run through Literature. It skips player saves and reports its own results in the page. A normal play session uses the link without the query parameter.
+Run `make test-godot` to replay Math with keyboard input, Music with multitouch, and Literature with a gamepad. The driver in `game/qa/playthrough.gd` skips player saves and reports its results in the terminal.
 
 The published Godot 4.7.1 WebAssembly runtime passed all three classrooms in headless mode: Math on keyboard at physics tick 905, Music on two synthetic touch contacts at tick 1937, and Literature on a simulated gamepad at tick 2860. Each run required observing at least two teacher attacks. The test browser had no WebGL 2, so the Godot rendering path was not visually verified. In that same browser, the public Canvas edition rendered the corridor and Math classroom and responded to jumping. Physical phones and Steam Deck controls remain untested.
