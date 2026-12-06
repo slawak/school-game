@@ -34,7 +34,21 @@ For a quick two-thumb test, hold Right with one thumb, press Jump with the other
 
 ## Run or modify the source
 
-Run these commands from the project root. On Steam Deck, use Konsole in Desktop Mode. The Makefile requires GNU Make 4.3 or later and finds `godot4`, `godot`, or the Godot Flatpak (`org.godotengine.Godot`). If you use a different installation, pass `GODOT=/path/to/godot`.
+### Requirements
+
+Run the commands from the project root in a terminal. On Steam Deck, use **Konsole in Desktop Mode**. All `make` commands require **GNU Make 4.3 or later**.
+
+| Command | What else you need |
+| --- | --- |
+| `make run`, `make editor` | The **Godot 4 editor**. No export templates needed. |
+| `make web` | The **Godot 4 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
+| `make serve-web` | The Web build requirements, **Python 3** for the local server, and a **WebGL 2** browser to play. |
+| `make serve-arcade`, `make site`, `make serve-site` | **Python 3**. No local Godot installation needed. |
+| `make test` | **Godot 4** for the headless playthrough and **Node.js 18 or later** for the Canvas tests. No export templates needed. |
+
+On Steam Deck, you can install Godot from **Discover**. The Makefile finds `godot4`, `godot`, or the Godot Flatpak (`org.godotengine.Godot`). To use a different Godot executable, pass `GODOT=/path/to/godot`.
+
+### Run the native game
 
 ```sh
 make help         # List all commands
@@ -55,7 +69,7 @@ make web         # Export a self-contained build to build/godot/ (also make wasm
 make serve-web   # Build if needed, then serve at http://127.0.0.1:8000/
 ```
 
-`make serve-web` starts the Python 3 server only after the export succeeds. If Godot reports `No export template found at the expected path`, install the matching templates in the location it lists, then rerun the command. The default preview port is 8000 because Steam can already use 8080. Use `make serve-web PORT=8001` if 8000 is busy. The Godot build needs a WebGL 2 browser. Keep the entire export folder together when publishing it. Without Make, use **Project → Export → Web** in Godot and name the output `index.html`.
+`make serve-web` starts the server only after the export succeeds. If Godot reports `No export template found at the expected path`, install the matching templates in the location it lists, then rerun the command. The default preview port is 8000 because Steam can already use 8080. Use `make serve-web PORT=8001` if 8000 is busy. Keep the entire export folder together when publishing it. Without Make, use **Project → Export → Web** in Godot and name the output `index.html`.
 
 ### Preview the lightweight arcade or the published site
 
