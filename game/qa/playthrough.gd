@@ -98,7 +98,7 @@ func clear_class(index: int) -> bool:
 			if student.position.x < 1480:
 				actions.append("right")
 			for shot in game.classroom.shots:
-				if shot.kind != Projectile.Kind.PLANE:
+				if shot.kind != Projectile.Kind.PENCIL:
 					seen_patterns[shot.kind] = true
 			# Give the teacher time to demonstrate distinct attacks before throwing.
 			if arena_ticks > 350:

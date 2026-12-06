@@ -10,7 +10,7 @@ Zeitangaben sind Sekunden, Weg und Geschwindigkeit beziehen sich auf Pixel der l
 | Tür in Reichweite betreten | Leertaste, Z, Enter, X oder J | A oder X (Xbox-Belegung) | `ENTER` oder Tür direkt antippen |
 | Im Klassenzimmer laufen | Links/Rechts oder A/D | Linker Stick oder Steuerkreuz | Links/Rechts halten |
 | Springen | Leertaste oder Z | A | `JUMP` |
-| Papierflieger werfen | X, J oder Enter | X | `THROW` |
+| Bleistift werfen | X, J oder Enter | X | `THROW` |
 | Pause öffnen oder schließen | Esc oder P | Start/Menu | Pausensymbol oben rechts |
 | Pausenmenü bedienen | Hoch/Runter, mit Leertaste, Z oder Enter bestätigen | Stick/Steuerkreuz, mit A bestätigen | Menüzeile antippen |
 | Ton umschalten | M | Y | Pausenmenü |
@@ -34,7 +34,7 @@ Das Touch-Overlay startet im Modus `Auto` und wird durch die erste Berührung si
 
 ## M-04 Kampf
 
-- Papierflieger fliegen waagerecht mit 535 px/s in Blickrichtung. Gedrückthalten wirft automatisch nach, frühestens alle 0,27 s. Ein Treffer zieht der Lehrkraft 1 Lebenspunkt ab. Treffer zählen erst in der aktiven Arena.
+- Bleistifte fliegen waagerecht mit 535 px/s in Blickrichtung. Ihre Spitze zeigt in Flugrichtung. Gedrückthalten wirft automatisch nach, frühestens alle 0,27 s. Ein Treffer zieht der Lehrkraft 1 Lebenspunkt ab. Treffer zählen erst in der aktiven Arena.
 - Die Lehrkraft hat 6 Lebenspunkte und bleibt am konfigurierten Standort. Sie wiederholt drei Angriffstypen in fester Reihenfolge. Eine Ankündigung dauert 0,65 s. Das Intervall zwischen den Ankündigungen und die Flugparameter hängen vom Fach ab.
 
 | Reihenfolge | Muster | Verhalten |

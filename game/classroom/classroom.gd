@@ -80,7 +80,7 @@ func step(dt: float, controls: GameInput) -> void:
 	_check_checkpoints()
 	if (controls.held(&"throw") or controls.pressed(&"throw")) and student.start_throw():
 		var origin := student.position + Vector2(student.facing * 13, -24)
-		shots.append(Projectile.new(origin, Vector2(student.facing * 535, 0), Projectile.Kind.PLANE))
+		shots.append(Projectile.new(origin, Vector2(student.facing * 535, 0), Projectile.Kind.PENCIL))
 		cue_requested.emit(Sound.Cue.THROW)
 	if arena and teacher.step(dt, student.position, data, shots):
 		cue_requested.emit(Sound.Cue.ATTACK)
@@ -116,7 +116,7 @@ func _step_shots(dt: float) -> void:
 	for i in range(shots.size() - 1, -1, -1):
 		var shot := shots[i]
 		shot.advance(dt, data.ground_bounce, data.volley_gravity)
-		if shot.kind == Projectile.Kind.PLANE:
+		if shot.kind == Projectile.Kind.PENCIL:
 			if arena and teacher.receive_hit(shot.position, data.teacher_feet):
 				shots.remove_at(i)
 				if teacher.hp > 0:

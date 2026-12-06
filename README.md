@@ -1,6 +1,6 @@
 # After Class
 
-A student has six classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw paper planes to earn a class stamp. All six rooms are open from the start. Revisit them in any order.
+A student has six classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw pencils to earn a class stamp. All six rooms are open from the start. Revisit them in any order.
 
 ## Play
 
@@ -21,7 +21,7 @@ The project includes original 1920×1080 pixel-art backgrounds, character sheets
 | Enter the nearby door | Enter or Space | West or south face button (Xbox X or A) | Enter |
 | Move in class | Left/right arrows or A/D | Left stick or D-pad | Hold left/right |
 | Jump | Space, hold for height | South face button (A) | Hold Jump |
-| Throw a paper plane | X or J | West face button (X) | Throw |
+| Throw a pencil | X or J | West face button (X) | Throw |
 | Pause | Escape or P | Start/Menu | Pause |
 | Choose a Pause option | Up/Down, then Space | D-pad or left stick, then A | Tap the option |
 | Toggle fullscreen | F | Pause → Fullscreen on desktop | Pause → Fullscreen |
@@ -40,7 +40,7 @@ For a quick two-thumb test, hold Right with one thumb, press Jump with the other
 
 1. **Corridor.** Move beside a named door and enter. The view switches from an isometric walk to a side-scrolling platformer.
 2. **Classroom.** Short and long jumps clear different distances. Cross gaps and reach a checkpoint before challenging the teacher.
-3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw paper planes. Math uses equations, Music uses notes and beats, and Literature uses books and falling pages. In NaWi (science), watch out for bones. In Französisch (French), dodge miniature Eiffel Towers. In Deutsch (German), look out for flying letters.
+3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw pencils. Math uses equations, Music uses notes and beats, and Literature uses books and falling pages. In NaWi (science), watch out for bones. In Französisch (French), dodge miniature Eiffel Towers. In Deutsch (German), look out for flying letters.
 4. **Report card.** Winning records that subject's stamp and returns you to the corridor. Six different stamps finish the school day with a brief notice that doesn't interrupt play.
 
 ## Run or modify the source

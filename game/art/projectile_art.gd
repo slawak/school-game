@@ -8,13 +8,12 @@ const PALE := Color("#fff0cc")
 const LETTERS := ["A", "Ö", "Z"]
 
 
-static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, kind: Projectile.Kind, t: float) -> void:
-	if kind == Projectile.Kind.PLANE:
-		var tip := pos+Vector2(10,-2)
-		var upper := pos+Vector2(-9,-7)
-		var base := pos+Vector2(-5,5)
-		n.draw_colored_polygon(PackedVector2Array([tip,upper,base,pos+Vector2(-1,3)]), PALE)
-		n.draw_line(base,tip,Color("#81978f"),2)
+static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, projectile: Projectile, t: float) -> void:
+	var kind := projectile.kind
+	if kind == Projectile.Kind.PENCIL:
+		n.draw_set_transform(pos, 0, Vector2(signf(projectile.velocity.x), 1))
+		_pencil(n)
+		n.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 		return
 	var shade := data.accent
 	if data.theme == ClassroomData.ProjectileStyle.MATH:
@@ -75,6 +74,22 @@ static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, kind: Project
 				n.draw_set_transform(pos,turn,Vector2.ONE)
 				_letter(n, LETTERS[kind], shade)
 		n.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+
+
+static func _pencil(n: CanvasItem) -> void:
+	n.draw_colored_polygon(PackedVector2Array([
+		Vector2(-13, -4), Vector2(6, -4), Vector2(14, 0), Vector2(6, 4), Vector2(-13, 4),
+	]), DARK)
+	n.draw_rect(Rect2(-12, -3, 5, 6), Color("#e88c9d"))
+	n.draw_rect(Rect2(-7, -3, 3, 6), Color("#cdd9de"))
+	n.draw_rect(Rect2(-4, -3, 10, 6), Color("#f4b545"))
+	n.draw_rect(Rect2(-4, -3, 10, 2), Color("#ffde84"))
+	n.draw_colored_polygon(PackedVector2Array([
+		Vector2(6, -3), Vector2(12, 0), Vector2(6, 3),
+	]), PALE)
+	n.draw_colored_polygon(PackedVector2Array([
+		Vector2(10, -1), Vector2(13, 0), Vector2(10, 1),
+	]), DARK)
 
 
 static func _bone(n: CanvasItem) -> void:

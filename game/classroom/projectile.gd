@@ -1,7 +1,7 @@
 extends RefCounted
 ## Typed projectile state. Classroom combat owns collision and lifetime.
 
-enum Kind { VOLLEY, FALL, GROUND, PLANE }
+enum Kind { VOLLEY, FALL, GROUND, PENCIL }
 
 var position: Vector2
 var velocity: Vector2

@@ -46,7 +46,7 @@ func _draw() -> void:
 	if _student.invincible <= 0 or fmod(_clock, 0.12) < 0.075:
 		ActorArt.actor(self, _student.position - offset, _student.facing, _clock, absf(_student.velocity.x) > 20)
 	for shot in _shots:
-		ProjectileArt.shot(self, shot.position - offset, _data, shot.kind, _clock)
+		ProjectileArt.shot(self, shot.position - offset, _data, shot, _clock)
 
 
 func _draw_telegraph() -> void:
