@@ -6,12 +6,14 @@ A student has three classrooms left before the last bell. Walk the illustrated i
 
 **[Open After Class on GitHub Pages](https://slawak.github.io/school-game/)** selects Godot on WebGL 2 devices and the lightweight arcade elsewhere.
 
-- **[Browser arcade](https://slawak.github.io/school-game/play/)** — a small, dependency-free Canvas 2D edition with touch buttons visible on desktop and mobile.
+- **[Browser arcade](https://slawak.github.io/school-game/play/)** — a small, dependency-free Canvas 2D edition with controls for keyboard, controller, and touch.
 - **[Godot edition](https://slawak.github.io/school-game/godot/)** — a self-contained export that serves its own WebAssembly runtime and game pack.
 - **[Reusable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. The distribution includes Godot's license and third-party notices.
 - **[GitHub releases](https://github.com/slawak/school-game/releases)** — download a versioned Web build or editable source ZIP.
 
 Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
+
+Both editions use the same 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and original 44.1 kHz stereo chiptunes. The corridor and each classroom have their own music, with ten cues for gameplay and menus. The music and effects use no third-party samples and are royalty-free under this project's MIT license.
 
 ## Controls
 
@@ -23,6 +25,11 @@ Both editions run gameplay and physics on the player's device. Subject stamps ar
 | Jump | Space, hold for height | South face button (A) | Hold Jump |
 | Throw a paper plane | X or J | West face button (X) | Throw |
 | Pause | Escape or P | Start/Menu | Pause |
+| Toggle music and sound | M | North face button (Y) | Pause → Sound |
+
+Sound is on by default and remembers your preference. In a browser, click, tap, or press a keyboard key once to start playback if you're playing on a controller. You can mute it under **Pause → Sound**.
+
+Touch controls appear after the first tap, then stay available if you switch to keyboard or controller. In Pause, **Auto** means the game is waiting for the first tap, **On** means it has detected touch input, and **Off** disables the controls. Your preference is saved, and each new session waits for its own first tap before showing the overlay.
 
 For a quick two-thumb test, hold Right with one thumb, press Jump with the other, then release Jump while holding Right. The student should keep running. Landscape gives the widest view of a classroom. Press a button on your gamepad while the game is focused so the browser can discover it.
 
@@ -57,7 +64,11 @@ make run          # Play the native game directly
 make editor       # Open the Godot project for editing
 ```
 
-Without Make, import `game/project.godot` in Godot 4 and click **Run Project** or press **F5**. Edit `game/main.gd` for gameplay and `game/art.gd` for rendering. PNGs live in `game/art/`. To redraw the illustrations, run `python3 tools/draw_art.py` for the environments and `python3 tools/draw_people.py` for the characters, with Pillow installed.
+Without Make, import `game/project.godot` in Godot 4 and click **Run Project** or press **F5**. Edit `game/main.gd` for gameplay and `game/art.gd` for rendering.
+
+### Rebuild the artwork and sound
+
+Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with the `libvorbis` encoder. The artwork lives in `tools/draw_art.py` and `tools/draw_people.py`, and `tools/make_audio.py` contains the score and synthesizer. The build writes identical PNGs and Oggs into `game/` and `dist/play/`. The assets are already bundled, so these tools aren't needed to play, test, or export the game.
 
 The Canvas edition is in `dist/play/`. Its simulation and input live in `game.js`; its graphics live in `draw.js`. It can ship on its own. Changes to movement or attacks in one edition must be ported explicitly to the other.
 
@@ -100,7 +111,7 @@ git push origin v0.1.1
 The driver observes a snapshot, chooses ordinary player actions, advances frames and inspects the result. It walks to the doors, jumps before the gaps and aims at each teacher. A passing run requires the game itself to award the stamps. A snapshot provides game state for decisions; it does not set a student's position or a teacher's health.
 
 1. Edit one mechanic, such as jump height, attack speed or the touch layout.
-2. Run `make test-arcade` (Node 18+) for a quick Canvas playthrough or `make test-matrix` for all nine classroom × input combinations. The fixture loads the shipped JavaScript, injects keyboard, pointer, and gamepad input, and controls time without a graphics driver.
+2. Run `make test-arcade` (Node 18+) for a quick Canvas playthrough or `make test-matrix` for all nine classroom × input combinations. `make test-audio` checks the shared assets and music and cue playback logic. These tests run without a graphics driver.
 3. Run `make test-godot` for the headless GDScript playthrough with isolated saves, or `make test` for both the Canvas matrix and Godot. Neither test suite needs Web export templates.
 4. Inspect the first failed action and game state, change the relevant implementation, and rerun. Finish with a real phone and Deck for touch-target placement, browser startup, controller mapping and frame pacing.
 

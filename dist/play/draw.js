@@ -36,7 +36,8 @@ function person(x,y,teacher=false){const s=state;if(!teacher&&s.hurt>0&&(Math.fl
 function drawPortraitSprite(name,teacher,stepper){const img=imgs[name];if(!img||!img.complete||!img.naturalWidth)return false;
  const frame=teacher?0:(stepper===0?0:stepper>0?1:2);
  const targetH=teacher?54:48,tw=Math.round(targetH*.8);
- c.drawImage(img,frame*32,0,32,40,-tw/2,-targetH,tw,targetH);return true;}
+ const width=img.naturalWidth/3,height=img.naturalHeight;
+ c.drawImage(img,frame*width,0,width,height,-tw/2,-targetH,tw,targetH);return true;}
 function hall(){const s=state;picture('hall',0,0,960,540);
  // Paint a small brass plaque above each door with the current stamp.
  doors.forEach((v,i)=>{const [x,y]=hallPos(v,110);if(s.stamps[i]){box(x+18,y-109,24,20,'#efc16b');label('✓',x+30,y-94,17,ink,'center');}});

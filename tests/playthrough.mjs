@@ -139,13 +139,16 @@ function run(inputs) {
   game.frames(2);
   game.elements.get('resume').onclick();
   assert.equal(game.snapshot().paused, false);
+  game.win.emit('pointerdown', {pointerType:'touch'});
   game.pointer('pointerdown','left',9);
   game.frames(4);
   game.pointer('pointercancel','left',9);
   game.frames(2);
   assert.equal(game.snapshot().controls.left, false, 'OS-cancelled touch releases the control');
+  game.elements.get('pause').onclick();
   game.elements.get('sound').onclick();
-  assert.equal(game.snapshot().sound, true);
+  game.elements.get('resume').onclick();
+  assert.equal(game.snapshot().sound, false);
   for (const [room, kind] of inputs.entries()) {
     const player = new Player(game, kind);
     if (player.pad) {
@@ -164,15 +167,64 @@ function run(inputs) {
   const reloaded = gameFixture(store);
   reloaded.frames(2);
   assert.deepEqual(reloaded.snapshot().stamps, [true,true,true]);
-  assert.equal(reloaded.snapshot().sound, true, 'Sound preference survived reload');
+  assert.equal(reloaded.snapshot().sound, false, 'Muted preference survived reload');
   console.log('PASS three classrooms, three input paths and persistent progress');
 }
+
+function testTouchVisibility() {
+  const store = new Map(), game = gameFixture(store);
+  const hidden = () => game.elements.get('direction-pad').hidden;
+  const options = game.elements.get('pause-options');
+  const touchSetting = game.elements.get('touch-controls');
+  assert.equal(hidden(), true, 'Touch controls are hidden before any touch');
+  assert.equal(options.hidden, true, 'Sound and touch settings are only in Pause');
+  game.elements.get('pause').onclick();
+  assert.equal(touchSetting.textContent, 'Touch controls: Auto', 'Pause describes the waiting state');
+  touchSetting.onclick();
+  assert.equal(touchSetting.textContent, 'Touch controls: Off');
+  touchSetting.onclick();
+  assert.equal(touchSetting.textContent, 'Touch controls: Auto', 'Re-enabling before touching still waits');
+  game.elements.get('resume').onclick();
+  game.win.emit('pointerdown', {pointerType:'mouse'});
+  game.key('keydown','ArrowRight','ArrowRight');
+  game.frames(2);
+  game.key('keyup','ArrowRight','ArrowRight');
+  const pad=game.connectPad();
+  pad.axes[0]=-.8;
+  game.frames(2);
+  assert.equal(hidden(), true, 'Mouse, keyboard and gamepad do not reveal touch controls');
+  game.win.emit('pointerdown', {pointerType:'touch'});
+  assert.equal(hidden(), false, 'The first touch reveals the controls');
+  game.frames(2);
+  assert.equal(game.snapshot().inputType, 'Gamepad');
+  assert.equal(hidden(), false, 'Switching back to the gamepad leaves touch controls visible');
+
+  game.elements.get('pause').onclick();
+  assert.equal(options.hidden, false);
+  assert.equal(touchSetting.textContent, 'Touch controls: On', 'Pause reflects that touch has been detected');
+  touchSetting.onclick();
+  assert.equal(hidden(), true);
+  assert.equal(touchSetting.textContent, 'Touch controls: Off');
+  game.win.emit('pointerdown', {pointerType:'touch'});
+  assert.equal(hidden(), true, 'An explicit Off stays off on later touches');
+  const reloaded = gameFixture(store);
+  reloaded.win.emit('pointerdown', {pointerType:'touch'});
+  assert.equal(reloaded.elements.get('direction-pad').hidden, true, 'Touch Off survived a reload');
+  touchSetting.onclick();
+  game.elements.get('resume').onclick();
+  assert.equal(hidden(), false, 'Re-enabling restores controls after touch has been detected');
+  assert.equal(gameFixture(store).elements.get('direction-pad').hidden, true, 'A fresh session waits for its own first touch');
+  console.log('PASS touch visibility, mixed input, pause options, and preferences');
+}
+testTouchVisibility();
 
 // Tap the visibly labeled Math door in landscape, portrait and desktop framing.
 for (const [width, height, clientX, clientY] of [[844,285,313,96],[390,600,210,200],[960,540,275,194]]) {
   const panel = gameFixture(new Map(), {width,height});
   panel.frames(4);
-  panel.elements.get('screen').emit('pointerdown', {pointerType:'touch',pointerId:6,clientX,clientY});
+  const fields = {pointerType:'touch',pointerId:6,clientX,clientY};
+  panel.elements.get('screen').emit('pointerdown', fields);
+  panel.win.emit('pointerdown', fields);
   assert.equal(panel.snapshot().mode, 'level', 'Tap classroom door at ' + width + '×' + height);
   assert.equal(panel.snapshot().room, 0);
 }

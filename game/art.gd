@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Screen-space painting for a 960×540 canvas. All gameplay collision remains in the game script.
-# Each character sheet contains three 32×40 frames looking right, feet centered at its bottom.
+# Each character sheet contains three frames looking right, feet centered at its bottom.
 static var textures: Dictionary = {}
 const ROOM_IMAGES = ["math", "music", "literature"]
 const TEACHERS = ["math_teacher", "music_teacher", "literature_teacher"]
@@ -14,13 +14,13 @@ static func texture(key: String) -> Texture2D:
 		return textures[key]
 	var path := "res://art/%s.png" % key
 	var result: Texture2D
-	if ResourceLoader.exists(path) and FileAccess.file_exists(path + ".import"):
-		result = ResourceLoader.load(path) as Texture2D
-	if result == null and FileAccess.file_exists(path):
+	# Raw art works in a clean source checkout and the hosted source-only pack.
+	# Editor exports replace the PNGs with imported textures.
+	if FileAccess.file_exists(path):
 		var raw := Image.new()
 		if raw.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
 			result = ImageTexture.create_from_image(raw)
-	elif result == null and ResourceLoader.exists(path):
+	elif ResourceLoader.exists(path):
 		result = ResourceLoader.load(path) as Texture2D
 	if result:
 		textures[key] = result
@@ -76,7 +76,8 @@ static func actor(n: CanvasItem, feet: Vector2, course: int, facing: float, time
 	var width := height*0.8
 	var bob := -1.0 if moving and frame == 1 else 0.0
 	n.draw_set_transform(feet.round(),0.0,Vector2(-1.0 if facing < 0 else 1.0,1.0))
-	n.draw_texture_rect_region(img, Rect2(-width*0.5,-height+bob,width,height), Rect2(frame*32,0,32,40))
+	var frame_width := img.get_width() / 3.0
+	n.draw_texture_rect_region(img, Rect2(-width*0.5,-height+bob,width,height), Rect2(frame*frame_width,0,frame_width,img.get_height()))
 	n.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 
 static func shot(n: CanvasItem, pos: Vector2, course: int, kind: int, t: float) -> void:

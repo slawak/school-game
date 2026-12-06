@@ -47,7 +47,7 @@ const blankDrawing = new Proxy({}, {
   },
 });
 
-export function gameFixture(storage = new Map(), viewport = {width:960, height:540}) {
+export function gameFixture(storage = new Map(), viewport = {width:960, height:540}, overrides = {}) {
   const html = fs.readFileSync(path.join(gameDirectory, 'index.html'), 'utf8');
   const elements = new Map();
   const buttons = new Map();
@@ -93,6 +93,7 @@ export function gameFixture(storage = new Map(), viewport = {width:960, height:5
     performance: { now: () => now }, localStorage, console, Image:PngImage,
     requestAnimationFrame: callback => pending.push(callback),
     setTimeout, clearTimeout, devicePixelRatio: 1, innerWidth: viewport.width, innerHeight: viewport.height,
+    ...overrides,
   });
   const context = vm.createContext(win);
   for (const tag of html.matchAll(/<script src="([^"]+)"/g)) {

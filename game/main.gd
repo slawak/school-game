@@ -1,6 +1,7 @@
 extends Node2D
 ## Single-player prototype. World positions use the student's feet as origin.
 const Art = preload("res://art.gd")
+const Sound = preload("res://sound.gd")
 const SIZE := Vector2(960, 540)
 const SUBJECTS := ["Math", "Music", "Literature"]
 const TEACHERS := ["Professor Delta", "Maestra Reed", "Ms. Quill"]
@@ -14,6 +15,9 @@ const TOUCH_BUTTONS := {"left":Vector2(65,466),"right":Vector2(189,466),"up":Vec
 const BOSS_X := 1810.0
 const FLOOR_Y := 416.0
 const SAVE_PATH := "user://after_class.cfg"
+const MENU_TOUCH_BUTTON := Rect2(360,324,240,44)
+const MENU_SOUND_BUTTON := Rect2(360,378,240,44)
+const MENU_CORRIDOR_BUTTON := Rect2(360,432,240,44)
 
 var qa_run := "--agent-qa" in OS.get_cmdline_user_args()
 var phase := "hall"
@@ -50,7 +54,12 @@ var last := {}
 var just := {}
 var pending := {}
 var touch_ids := {}
-var show_controls := true
+var touch_enabled := true
+var touch_seen := false
+var sound_on := true
+var audio_activated := not OS.has_feature("web")
+var audio_focused := true
+var soundtrack := Sound.new()
 var input_kind := "Keyboard"
 var motion := Vector2.ZERO
 var stamp_timer := 0.0
@@ -59,6 +68,8 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bind_actions()
 	_load_progress()
+	add_child(soundtrack)
+	_sync_audio()
 	add_child(geometry)
 	add_child(player)
 	var collider := CollisionShape2D.new()
@@ -80,9 +91,9 @@ func _ready() -> void:
 
 
 func _bind_actions() -> void:
-	var keys := {"left":[KEY_A,KEY_LEFT],"right":[KEY_D,KEY_RIGHT],"up":[KEY_W,KEY_UP],"down":[KEY_S,KEY_DOWN],"jump":[KEY_SPACE,KEY_Z],"throw":[KEY_X,KEY_J,KEY_ENTER],"pause":[KEY_ESCAPE,KEY_P]}
-	var buttons := {"left":JOY_BUTTON_DPAD_LEFT,"right":JOY_BUTTON_DPAD_RIGHT,"up":JOY_BUTTON_DPAD_UP,"down":JOY_BUTTON_DPAD_DOWN,"jump":JOY_BUTTON_A,"throw":JOY_BUTTON_X,"pause":JOY_BUTTON_START}
-	for action in ACTIONS:
+	var keys := {"left":[KEY_A,KEY_LEFT],"right":[KEY_D,KEY_RIGHT],"up":[KEY_W,KEY_UP],"down":[KEY_S,KEY_DOWN],"jump":[KEY_SPACE,KEY_Z],"throw":[KEY_X,KEY_J,KEY_ENTER],"pause":[KEY_ESCAPE,KEY_P],"sound":[KEY_M]}
+	var buttons := {"left":JOY_BUTTON_DPAD_LEFT,"right":JOY_BUTTON_DPAD_RIGHT,"up":JOY_BUTTON_DPAD_UP,"down":JOY_BUTTON_DPAD_DOWN,"jump":JOY_BUTTON_A,"throw":JOY_BUTTON_X,"pause":JOY_BUTTON_START,"sound":JOY_BUTTON_Y}
+	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action,0.22)
 		for key in keys[action]:
@@ -106,22 +117,58 @@ func _load_progress() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		for i in 3:
 			cleared[i] = cfg.get_value("stamps",SUBJECTS[i],false) == true
-		show_controls = cfg.get_value("input","touch_overlay",true) == true
+		touch_enabled = cfg.get_value("input","touch_overlay",true) == true
+		sound_on = cfg.get_value("audio","enabled",true) == true
 
 func _save() -> void:
 	if qa_run: return
 	var cfg := ConfigFile.new()
 	for i in 3:
 		cfg.set_value("stamps",SUBJECTS[i],cleared[i])
-	cfg.set_value("input","touch_overlay",show_controls)
+	cfg.set_value("input","touch_overlay",touch_enabled)
+	cfg.set_value("audio","enabled",sound_on)
 	cfg.save(SAVE_PATH)
 
+func _sync_audio() -> void:
+	var track := "hall" if phase == "hall" else ""
+	if phase == "room" and stamp_timer <= 0:
+		track = SUBJECTS[room].to_lower()
+	soundtrack.sync(sound_on and audio_activated and not qa_run, track, paused or not audio_focused)
+
+func _toggle_sound() -> void:
+	sound_on = not sound_on
+	_save()
+	_sync_audio()
+	if sound_on:
+		soundtrack.effect("select")
+	queue_redraw()
+
+func _touch_controls_visible() -> bool:
+	return touch_seen and touch_enabled
+
+func _touch_controls_mode() -> String:
+	if not touch_enabled: return "Off"
+	return "On" if touch_seen else "Auto"
+
+func _toggle_touch_controls() -> void:
+	touch_enabled = not touch_enabled
+	touch_ids.clear()
+	_save()
+	queue_redraw()
+
 func _input(e:InputEvent) -> void:
+	# A web browser may not start audio before a keyboard, mouse, or touch gesture.
+	if (e is InputEventKey or e is InputEventMouseButton or e is InputEventScreenTouch) and e.is_pressed():
+		audio_activated = true
+	if e.is_action_pressed("sound") and not e.is_echo():
+		_toggle_sound()
+		return
 	for a in ["jump","throw","pause"]:
 		if e.is_action_pressed(a): pending[a] = true
 	if e is InputEventScreenTouch:
 		input_kind = "Touch"
 		_pointer(e.index,e.position,e.pressed)
+		if e.pressed: touch_seen = true
 	elif e is InputEventScreenDrag:
 		_drag(e.index,e.position)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -133,8 +180,7 @@ func _input(e:InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and not e.echo:
 		input_kind = "Keyboard"
 		if e.physical_keycode == KEY_T:
-			show_controls = not show_controls
-			_save()
+			_toggle_touch_controls()
 
 func _pointer(id:int, p:Vector2, pressed:bool) -> void:
 	if not pressed:
@@ -147,10 +193,11 @@ func _pointer(id:int, p:Vector2, pressed:bool) -> void:
 	if paused:
 		if Rect2(360,270,240,44).has_point(p):
 			paused = false
-		elif Rect2(360,324,240,44).has_point(p):
-			show_controls = not show_controls
-			_save()
-		elif phase == "room" and Rect2(360,378,240,44).has_point(p):
+		elif MENU_TOUCH_BUTTON.has_point(p):
+			_toggle_touch_controls()
+		elif MENU_SOUND_BUTTON.has_point(p):
+			_toggle_sound()
+		elif phase == "room" and MENU_CORRIDOR_BUTTON.has_point(p):
 			_return_hall()
 		return
 	if phase == "complete":
@@ -171,7 +218,7 @@ func _drag(id:int, p:Vector2) -> void:
 		touch_ids[id] = _hit_button(p)
 
 func _hit_button(p:Vector2) -> String:
-	if not show_controls:
+	if not _touch_controls_visible():
 		return ""
 	var best := ""
 	var nearest := 999.0
@@ -187,10 +234,13 @@ func _hit_button(p:Vector2) -> String:
 
 func _notification(what:int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		audio_focused = false
 		touch_ids.clear()
 		pending.clear()
 		if is_node_ready() and phase == "room":
 			paused = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		audio_focused = true
 
 func _physics_process(dt:float) -> void:
 	var touches := touch_ids.values()
@@ -204,6 +254,7 @@ func _physics_process(dt:float) -> void:
 	if paused:
 		if just["jump"]: paused = false
 		elif just["throw"] and phase == "room": _return_hall()
+		_sync_audio()
 		queue_redraw()
 		return
 	clock += dt
@@ -215,6 +266,7 @@ func _physics_process(dt:float) -> void:
 		_room_step(dt)
 	elif just["jump"] or just["throw"]:
 		phase = "hall"
+	_sync_audio()
 	queue_redraw()
 
 func _nearest_door() -> int:
@@ -258,6 +310,7 @@ func _enter(index:int) -> void:
 	_build_room()
 	_respawn(false)
 	_note(SUBJECTS[room] + "  /  Reach the teacher",2.4)
+	soundtrack.effect("door")
 
 func _build_room() -> void:
 	_clear_geometry()
@@ -316,6 +369,7 @@ func _room_step(dt:float) -> void:
 		v.y = -490
 		buffer = 0
 		coyote = 0
+		soundtrack.effect("jump")
 	if not held["jump"] and v.y < -220: v.y = -220
 	v.y = minf(v.y+1270*dt,800)
 	player.velocity = v
@@ -325,17 +379,21 @@ func _room_step(dt:float) -> void:
 	if player.position.y > SIZE.y+40:
 		_respawn(true)
 		_note("Back at your checkpoint",1.3)
+		soundtrack.effect("hurt")
 		return
 	if not arena and player.position.x > platforms[4].position.x+32 and player.is_on_floor():
 		arena = true
 		checkpoint = Vector2(platforms[4].position.x+42,FLOOR_Y-3)
 		_note("Final exam  /  " + TEACHERS[room],2.2)
+		soundtrack.effect("checkpoint")
 	elif not arena and player.is_on_floor() and player.position.x > platforms[2].position.x+30 and checkpoint.x < 150:
 		checkpoint = Vector2(platforms[2].position.x+35,platforms[2].position.y-2)
 		_note("Checkpoint",1.2)
+		soundtrack.effect("checkpoint")
 	if (held["throw"] or just["throw"]) and cooldown <= 0:
 		_shot(player.position+Vector2(facing*13,-24),Vector2(facing*535,0),3)
 		cooldown = 0.27
+		soundtrack.effect("throw")
 	if arena:
 		_boss_step(dt)
 	_step_shots(dt)
@@ -345,6 +403,7 @@ func _room_step(dt:float) -> void:
 		shots.clear()
 		stamp_timer = 1.2
 		_note(SUBJECTS[room] + " stamp earned!",1.3)
+		soundtrack.effect("final" if cleared.count(true) == 3 else "clear")
 
 func _boss_step(dt:float) -> void:
 	attack_timer -= dt
@@ -358,6 +417,7 @@ func _boss_step(dt:float) -> void:
 		attack_timer = 2.3 if room == 1 else 2.55
 
 func _release_attack() -> void:
+	soundtrack.effect("attack")
 	var origin := boss_feet+Vector2(0,-39)
 	var side := signf(player.position.x-origin.x)
 	if side == 0: side = -1
@@ -388,8 +448,10 @@ func _step_shots(dt:float) -> void:
 		if s.kind == 3 and arena and Rect2(boss_feet-Vector2(26,73),Vector2(52,73)).has_point(s.pos):
 			boss_hp -= 1
 			shots.remove_at(i)
+			if boss_hp > 0: soundtrack.effect("hit")
 		elif s.kind != 3 and invincible <= 0 and Rect2(player.position-Vector2(15,43),Vector2(30,44)).grow(4).has_point(s.pos):
 			hp -= 1
+			soundtrack.effect("hurt")
 			invincible = 1.15
 			shots.remove_at(i)
 			if hp <= 0:
@@ -414,7 +476,7 @@ func _note(message:String,duration:float) -> void:
 	toast_time = duration
 
 func get_snapshot() -> Dictionary:
-	return {"phase":phase,"paused":paused,"feet":hall_feet if phase == "hall" else player.position,"velocity":player.velocity,"grounded":player.is_on_floor(),"room":room,"doors":DOORS.duplicate(),"cleared":cleared.duplicate(),"arena":arena,"hp":hp,"boss_hp":boss_hp,"respawns":respawns,"platforms":platforms.duplicate(),"shots":shots.duplicate(true),"boss_feet":boss_feet,"camera_x":camera_x,"pattern":pattern,"windup":windup}
+	return {"phase":phase,"paused":paused,"feet":hall_feet if phase == "hall" else player.position,"velocity":player.velocity,"grounded":player.is_on_floor(),"room":room,"doors":DOORS.duplicate(),"cleared":cleared.duplicate(),"arena":arena,"hp":hp,"boss_hp":boss_hp,"respawns":respawns,"platforms":platforms.duplicate(),"shots":shots.duplicate(true),"boss_feet":boss_feet,"camera_x":camera_x,"pattern":pattern,"windup":windup,"sound":sound_on,"touch_controls":_touch_controls_visible(),"touch_mode":_touch_controls_mode()}
 
 func _draw() -> void:
 	if not is_node_ready(): return
@@ -441,7 +503,7 @@ func _draw() -> void:
 		Art.hall(self,SIZE,DOORS,cleared,clock)
 		Art.actor(self,hall_feet,0,facing,clock,motion.length()>0.05,false)
 	_draw_hud()
-	if show_controls and not paused and phase != "complete": _draw_controls()
+	if _touch_controls_visible() and not paused and phase != "complete": _draw_controls()
 	if paused or phase == "complete": _draw_menu()
 
 func _label(pos:Vector2,message:String,font_size:int,color:Color=TEXT) -> void:
@@ -473,12 +535,13 @@ func _draw_hud() -> void:
 		_chip(330,79,300,32,toast,16)
 	elif phase == "hall":
 		var near := _nearest_door()
-		var help: String = "Choose a classroom" if near < 0 else "Enter "+SUBJECTS[near]+"   ·   "+("A" if input_kind == "Gamepad" else ("Tap ENTER" if input_kind == "Touch" else "Space"))
+		var touch_help := "Tap ENTER" if _touch_controls_visible() else "Tap the door"
+		var help: String = "Choose a classroom" if near < 0 else "Enter "+SUBJECTS[near]+"   ·   "+("A" if input_kind == "Gamepad" else (touch_help if input_kind == "Touch" else "Space"))
 		_chip(340,424,280,32,help,16)
 	if phase != "complete" and not paused:
 		var hint := "Arrows / WASD   ·   Space jump   ·   X throw"
 		if input_kind == "Gamepad": hint = "Stick / D-pad   ·   A jump   ·   X throw"
-		elif input_kind == "Touch": hint = "Hold a direction and tap a second control"
+		elif input_kind == "Touch": hint = "Hold a direction and tap a second control" if _touch_controls_visible() else "Touch controls are off   ·   Open Pause to enable"
 		_chip(293,495,374,27,hint,14)
 
 func _draw_controls() -> void:
@@ -501,7 +564,7 @@ func _draw_controls() -> void:
 
 func _draw_menu() -> void:
 	draw_rect(Rect2(Vector2.ZERO,SIZE),Color(0.04,0.07,0.12,0.76))
-	draw_rect(Rect2(290,142,380,292),INK)
+	draw_rect(Rect2(290,142,380,350 if paused and phase == "room" else 292),INK)
 	draw_rect(Rect2(290,142,380,4),Color("#FFD486"))
 	if phase == "complete":
 		_middle(Vector2(480,226),"TERM COMPLETE",34)
@@ -511,6 +574,9 @@ func _draw_menu() -> void:
 		_middle(Vector2(480,201),"RECESS",33)
 		_middle(Vector2(480,240),"Your game is paused.",17)
 		_chip(360,270,240,44,"Resume   ·   Space / A",17)
-		_chip(360,324,240,44,"Touch controls   "+("ON" if show_controls else "OFF"),17)
+		var touch_mode := _touch_controls_mode()
+		var touch_label := "Touch: Auto (tap to show)" if touch_mode == "Auto" else "Touch controls: " + touch_mode
+		_chip(MENU_TOUCH_BUTTON.position.x,MENU_TOUCH_BUTTON.position.y,MENU_TOUCH_BUTTON.size.x,MENU_TOUCH_BUTTON.size.y,touch_label,17)
+		_chip(MENU_SOUND_BUTTON.position.x,MENU_SOUND_BUTTON.position.y,MENU_SOUND_BUTTON.size.x,MENU_SOUND_BUTTON.size.y,"Sound "+("on" if sound_on else "off")+"   ·   M / Y",17)
 		if phase == "room":
-			_chip(360,378,240,44,"Corridor   ·   X",17)
+			_chip(MENU_CORRIDOR_BUTTON.position.x,MENU_CORRIDOR_BUTTON.position.y,MENU_CORRIDOR_BUTTON.size.x,MENU_CORRIDOR_BUTTON.size.y,"Corridor   ·   X",17)

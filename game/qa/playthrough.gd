@@ -3,6 +3,8 @@ extends Node
 const KEYS := {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "throw": KEY_X}
 const PAD := {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "jump": JOY_BUTTON_A, "throw": JOY_BUTTON_X}
 const TOUCH := {"left": Vector2(65,466), "right": Vector2(189,466), "up": Vector2(127,417), "down": Vector2(127,501), "jump": Vector2(887,447), "throw": Vector2(791,466)}
+const Art = preload("res://art.gd")
+const Sound = preload("res://sound.gd")
 
 var game
 var held: Array = []
@@ -108,6 +110,63 @@ func clear_class(index: int) -> bool:
     failure = "teacher " + str(index) + " timed out at " + str(game.get_snapshot())
     return false
 
+func _check_media() -> bool:
+    for name in ["hall"] + Art.ROOM_IMAGES:
+        var image := Art.texture(name)
+        if image == null or image.get_size() != Vector2(1920,1080):
+            failure = "Missing HD background: " + name
+            return false
+    for name in ["student"] + Art.TEACHERS:
+        var image := Art.texture(name)
+        if image == null or image.get_size() != Vector2(384,160):
+            failure = "Missing HD sprite sheet: " + name
+            return false
+    for name in Sound.TRACKS + Sound.CUES:
+        var stream := Sound.read_clip(name)
+        if stream == null or stream.get_length() <= 0.05:
+            failure = "Cannot decode audio: " + name
+            return false
+    return true
+
+func _tap(position: Vector2, touch: bool = false) -> void:
+    for pressed in [true, false]:
+        if touch:
+            var finger := InputEventScreenTouch.new()
+            finger.position = position
+            finger.pressed = pressed
+            get_viewport().push_input(finger, true)
+        else:
+            var mouse := InputEventMouseButton.new()
+            mouse.position = position
+            mouse.button_index = MOUSE_BUTTON_LEFT
+            mouse.pressed = pressed
+            get_viewport().push_input(mouse, true)
+
+func _check_options() -> bool:
+    var before: Dictionary = game.get_snapshot()
+    if not before.sound or before.touch_controls or before.touch_mode != "Auto": return false
+    _tap(Vector2(921,40))
+    if not game.get_snapshot().paused or game.get_snapshot().touch_mode != "Auto": return false
+    _tap(Vector2(480,345))
+    if game.get_snapshot().touch_mode != "Off": return false
+    _tap(Vector2(480,345))
+    if game.get_snapshot().touch_mode != "Auto": return false
+    _tap(Vector2(480,400))
+    if game.get_snapshot().sound: return false
+    _tap(Vector2(480,400))
+    if not game.get_snapshot().sound: return false
+    _tap(Vector2(480,290))
+    _tap(Vector2(30,90), true)
+    if not game.get_snapshot().touch_controls: return false
+    _tap(Vector2(921,40))
+    if not game.get_snapshot().paused or game.get_snapshot().touch_mode != "On": return false
+    _tap(Vector2(480,345))
+    _tap(Vector2(30,90), true)
+    if game.get_snapshot().touch_controls or game.get_snapshot().touch_mode != "Off": return false
+    _tap(Vector2(480,345))
+    _tap(Vector2(480,290))
+    return game.get_snapshot().touch_controls and not game.get_snapshot().paused
+
 func _run() -> void:
     game = get_parent()
     print("Agent playthrough started")
@@ -116,6 +175,16 @@ func _run() -> void:
         push_error("Run tests/run-godot-test.sh with an isolated user data directory")
         get_tree().quit(1)
         return
+    if not _check_media():
+        push_error("FAIL media: " + failure)
+        get_tree().quit(1)
+        return
+    print("PASS HD artwork and Vorbis audio")
+    if not _check_options():
+        push_error("FAIL default sound or touch controls in Pause")
+        get_tree().quit(1)
+        return
+    print("PASS default sound, pause settings, and touch visibility")
     for index in 3:
         profile = ["keyboard","touch","gamepad"][index]
         if not await clear_class(index):

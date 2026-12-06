@@ -2,3 +2,10 @@
 .stage{background:#1b303a}canvas{object-fit:fill}.source{font-size:13px;font-weight:650;color:#ede4cf;text-underline-offset:3px;margin-right:6px}
 @media (max-aspect-ratio:3/4){#app{background:#183c37;grid-template-rows:auto minmax(0,1fr) auto}footer{display:grid;grid-template-columns:1fr auto;min-height:145px;align-content:center;row-gap:12px;padding:12px max(14px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}.context{display:grid;grid-column:1/-1;grid-row:1;text-align:left}.context b{font-size:19px}.pad{grid-column:1}.vpad button{min-height:34px}.actions{grid-column:2}.pad button,.actions button{min-width:40px}.actions button{padding-inline:13px}.source{margin:0}.tools{gap:5px}}
 @media(max-width:350px){.brand h1{font-size:20px}.tools button{font-size:11px}.actions button{font-size:13px;padding:0 10px}.pad button{min-width:35px}}
+.pad[hidden],.actions[hidden],.actions button[hidden],.pause-options[hidden]{display:none}
+footer[data-touch-controls="hidden"]{min-height:0;justify-content:center;row-gap:0}
+footer[data-touch-controls="hidden"] .context{display:grid}
+#dialog{grid-template-rows:minmax(0,1fr)}
+.card{max-height:100%;overflow:auto}
+.pause-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.pause-options button{background:#f3e8c9;color:#193e37;min-height:44px;padding:8px 11px;font-size:14px}

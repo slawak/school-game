@@ -2,3 +2,4 @@
 /game/.godot/
 /dist/godot/school.zip
 /dist/after-class-source.zip
+__pycache__/

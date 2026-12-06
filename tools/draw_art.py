@@ -1,20 +1,20 @@
-"""Rebuild the original pixel illustrations. Requires Pillow and a DejaVu Sans font.
-Run from any directory. The exported PNGs are the source assets used by Godot.
-"""
-from pathlib import Path
+"""Render the original backgrounds directly at 1920×1080 without smoothing."""
 import math
 import random
-from PIL import Image, ImageDraw, ImageFont
+from functools import lru_cache
+from PIL import Image, ImageFont
 
-DEST = Path(__file__).resolve().parents[1] / "game/art"
-DEST.mkdir(parents=True, exist_ok=True)
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+from pixel_art import BACKGROUND_SCALE as SCALE, BACKGROUND_SIZE, PixelDraw, save_art
 
+@lru_cache(maxsize=None)
 def font(size):
-    try:
-        return ImageFont.truetype(FONT, size)
-    except OSError:
-        return ImageFont.load_default(size=size)
+    name = "DejaVuSansMono-Bold.ttf"
+    for path in (name, f"/usr/share/fonts/truetype/dejavu/{name}", f"/usr/share/fonts/TTF/{name}"):
+        try:
+            return ImageFont.truetype(path, size * SCALE)
+        except OSError:
+            continue
+    raise SystemExit("Install DejaVu Sans Mono Bold to render the original lettering.")
 
 def mix(first, second, t):
     a=bytes.fromhex(first.lstrip("#"))
@@ -24,12 +24,12 @@ def mix(first, second, t):
 def line(draw,points,color,width=2):
     draw.line(points, fill=color,width=width)
 
-def crunchy(im,file):
-    im.resize((im.width//2, im.height//2),Image.Resampling.NEAREST).resize(im.size,Image.Resampling.NEAREST).save(DEST/file,optimize=True)
+def background():
+    im = Image.new("RGB", tuple(value * SCALE for value in BACKGROUND_SIZE))
+    return im, PixelDraw(im, SCALE)
 
 def hall():
-    im=Image.new("RGB",(960,540))
-    d=ImageDraw.Draw(im)
+    im,d=background()
     for y in range(540):
         line(d,[(0,y),(960,y)],mix("142332","273c48",y/540),1)
     # Floating chalk dust, subdued drafting grid and long cast shadow.
@@ -48,12 +48,12 @@ def hall():
     def label(x,z,h,text,size,color):
         ft=font(size)
         # Render the lettering in the wall plane.
-        tex=Image.new("RGBA",(int(ft.getlength(text))+5,size+5))
-        ImageDraw.Draw(tex).text((1,-1),text,font=ft,fill=color,stroke_width=0)
+        tex=Image.new("RGBA",(round(ft.getlength(text))+5*SCALE,(size+5)*SCALE))
+        PixelDraw(tex,SCALE).text((1,-1),text,font=ft,fill=color)
         x0,y0=p(x,z,h)
         for sx in range(tex.width):
             col=tex.crop((sx,0,sx+1,tex.height))
-            im.paste(col,(x0+sx,y0+int(sx*.247)),col)
+            im.paste(col,(x0*SCALE+sx,y0*SCALE+int(sx*.247)),col)
     low,high=110,875
     depth=139
     d.polygon([(x+14,y+13) for x,y in [p(low,0),p(high,0),p(high,depth),p(low,depth)]],fill="#172632")
@@ -66,6 +66,9 @@ def hall():
             z1=iz*29
             tile(x1,min(x1+32,high),z1,min(z1+29,depth),["#adaba0","#b9b5a2","#a4a79a","#bab7a6"][(ix+iz*3)%4])
             line(d,[p(x1,z1),p(min(x1+32,high),z1)],"#8e968f",1)
+            if (ix + iz) % 3 == 0 and x1 + 23 < high and z1 + 22 < depth:
+                tile(x1+10,x1+17,z1+17,z1+18,"#bcb8a7")
+                tile(x1+19,x1+23,z1+21,z1+22,"#9ea398")
     tile(low,high,9,13,"#848f88")
     tile(low,high,115,119,"#6e827e")
     tile(low,high,121,123,"#c4c0aa")
@@ -108,7 +111,7 @@ def hall():
         panel(cx+16,cx+20,42,52,"#edcc88")
         panel(cx-44,cx+43,117,138,"#455b58")
         panel(cx-42,cx+40,119,135,"#253d41")
-        label(cx-int(font(12).getlength(subject)/2),0,134,subject,12,"#fff2c8")
+        label(cx-int(font(12).getlength(subject)/(2*SCALE)),0,134,subject,12,"#fff2c8")
         panel(cx+40,cx+64,75,92,"#c3ba9a")
         label(cx+42,0,90,num,10,"#48575a")
     # Tall divided windows cast pools of light across the floor.
@@ -140,12 +143,11 @@ def hall():
     for z in [83,91,99]:
         d.polygon([p(736,z,20),p(822,z,20),p(822,z+6,20),p(736,z+6,20)],fill="#986b50")
         line(d,[p(736,z,21),p(822,z,21)],"#c79969",3)
-    crunchy(im,"hall.png")
+    save_art(im,"hall.png")
 
 def classroom(course):
     rng=random.Random(500+course)
-    im=Image.new("RGB",(960,540))
-    d=ImageDraw.Draw(im)
+    im,d=background()
     base=["#b0bba6","#c6aa93","#b8a4ac"][course]
     rail=["#648983","#9b7868","#817084"][course]
     deep=["#355b5b","#715c59","#5a5265"][course]
@@ -160,6 +162,8 @@ def classroom(course):
     d.rectangle((0,293,960,386),fill=rail)
     for x in range(0,960,28):
         d.rectangle((x+3,306,x+23,375),outline=deep,width=2)
+        line(d,[(x+6,309),(x+6,370)],mix(rail,paper,.15),1)
+        line(d,[(x+8,371),(x+19,371)],mix(rail,paper,.15),1)
     for y,h,c in [(289,6,deep),(295,5,"#ccbaa0"),(379,8,deep),(388,2,"#d2c2a4")]:
         d.rectangle((0,y,960,y+h),fill=c)
     d.rectangle((0,391,960,540),fill=mix(deep,"1c2a38",.40))
@@ -285,7 +289,7 @@ def classroom(course):
                 x+=w+2
         for y in (283,329,376):
             d.rectangle((335,y,591,y+5),fill="#a2846c")
-    crunchy(im,["math.png","music.png","literature.png"][course])
+    save_art(im,["math.png","music.png","literature.png"][course])
 
 if __name__=="__main__":
     hall()

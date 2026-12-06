@@ -31,8 +31,9 @@ def smoke_test(base):
 
     _, arcade = get(base + "play/")
     assert b'src="game.js"' in arcade and b'src="draw.js"' in arcade
-    for asset in ("game.js", "draw.js", "style.css", "art/hall.png"):
+    for asset in ("game.js", "draw.js", "sound.js", "style.css", "art/hall.png"):
         assert get(base + "play/" + asset)[1], f"Missing arcade asset: {asset}"
+    assert get(base + "play/audio/hall.ogg")[1].startswith(b"OggS"), "No arcade soundtrack served"
 
     _, source = get(base + "after-class-source.zip")
     with ZipFile(BytesIO(source)) as archive:

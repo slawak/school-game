@@ -11,11 +11,11 @@ GODOT_LAUNCHER := sh tools/run-godot.sh
 WEB_DIR := build/godot
 WEB_FILES := $(addprefix $(WEB_DIR)/,index.html index.js index.wasm index.pck)
 WEB_INPUTS := Makefile tools/run-godot.sh game/export_presets.cfg game/project.godot \
-              $(wildcard game/*.tscn game/*.gd game/art/*.png game/art/*.import game/qa/*.gd)
+              $(wildcard game/*.tscn game/*.gd game/art/*.png game/art/*.import game/audio/*.ogg game/audio/*.import game/qa/*.gd)
 PAGES_DIR := build/pages
 
-.PHONY: help run editor web wasm serve-web serve-arcade site serve-site pages release-assets \
-        test test-arcade test-matrix test-godot test-pages
+.PHONY: help run editor web wasm serve-web serve-arcade site serve-site pages release-assets assets \
+        test test-arcade test-matrix test-audio test-godot test-pages
 
 help:
 	@printf '%s\n' \
@@ -29,9 +29,11 @@ help:
 	  'make pages        Stage the self-contained GitHub Pages site in build/pages/' \
 	  'make test-pages   Build and smoke-test the staged site under /school-game/' \
 	  'make release-assets  Smoke-test the site and write ZIPs to build/release/' \
-	  'make test         Run the full Canvas matrix and headless Godot playthrough' \
+	  'make assets       Rebuild the HD pixel art and original soundtrack' \
+	  'make test         Run the Canvas matrix, media checks, and Godot playthrough' \
 	  'make test-arcade  Run the quick Canvas playthrough' \
 	  'make test-matrix  Run all Canvas classroom × input combinations' \
+	  'make test-audio   Test sound playback wiring and shared media' \
 	  'make test-godot   Run the headless Godot playthrough' \
 	  '' \
 	  'Overrides: GODOT=/path/to/godot NODE=/path/to/node PYTHON=python3 PORT=8001'
@@ -82,13 +84,21 @@ release-assets: test-pages
 	cp "$(PAGES_DIR)/after-class-source.zip" build/release/
 	cd "$(PAGES_DIR)" && "$(PYTHON)" -m zipfile -c ../release/after-class-web.zip index.html godot play after-class-source.zip LICENSE GODOT_LICENSE.txt GODOT_COPYRIGHT.txt
 
-test: test-matrix test-godot
+assets:
+	"$(PYTHON)" tools/draw_art.py
+	"$(PYTHON)" tools/draw_people.py
+	"$(PYTHON)" tools/make_audio.py
+
+test: test-matrix test-audio test-godot
 
 test-arcade:
 	"$(NODE)" tests/playthrough.mjs
 
 test-matrix:
 	"$(NODE)" tests/playthrough.mjs --matrix
+
+test-audio:
+	"$(NODE)" tests/audio.mjs
 
 test-godot:
 	sh tests/run-godot-test.sh
