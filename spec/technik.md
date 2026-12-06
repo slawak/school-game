@@ -3,7 +3,7 @@
 ## T-01 Laufzeit und Szenen
 
 - Ein Godot-4.7-Projekt in GDScript mit gemeinsamem Spielcode für Desktop und Browser. Die CI installiert Godot 4.7.2. Das Projekt verwendet den GL-Compatibility-Renderer, eine logische Ansichtsgröße von 960 × 540 bei beibehaltenem Seitenverhältnis und 60 Physik-Ticks pro Sekunde.
-- [main.tscn](../game/main.tscn) ist die Startszene. Sie enthält Flur, eine wiederverwendete Klassenzimmerszene, Eingaberouter, HUD, Pausenmenü und Sound. [main.gd](../game/main.gd) koordiniert `CORRIDOR`, `CLASSROOM` und `COMPLETE`. Pause ist ein separater Zustand für Eingabe und Aktualisierung.
+- [main.tscn](../game/main.tscn) ist die Startszene. Sie enthält Flur, eine wiederverwendete Klassenzimmerszene, Eingaberouter, HUD, Pausenmenü und Sound. [main.gd](../game/main.gd) koordiniert `CORRIDOR` und `CLASSROOM`. Pause ist ein separater Zustand für Eingabe und Aktualisierung. Der Schulabschluss ist eine zeitlich begrenzte HUD-Meldung im Flur.
 - Der Export `rooms` in der Hauptszene ist die geordnete Liste der Raumressourcen. Das Schema [classroom_data.gd](../game/data/classroom_data.gd) verknüpft Tür, Stempelschlüssel, Fach, Lehrkraft, Medien, Plattformen, Start- und Arenapositionen und Angriffsparameter.
 - Die Klassenzimmerszene baut statische Rechteckkollisionen aus den Raumdaten. Die Spielfigur ist ein `CharacterBody2D`. Lehrkraft und Projektile halten ihren Zustand als GDScript-Objekte, Treffer werden in der Klassenzimmerlogik geprüft. Die separate Ansicht zeichnet die Szene mit horizontalem Kameraoffset und Parallax-Hintergrund.
 
@@ -47,7 +47,7 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 
 Steam muss beim Hinzufügen und Entfernen geschlossen sein. Die Verknüpfung zeigt auf das unter `build/steam/` entpackte Paket und startet es mit `-- --fullscreen --sound`. Wiederholtes Hinzufügen aktualisiert den Build ohne doppelten Eintrag. Entfernen lässt Paket und Spielstände unverändert.
 
-Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Die geprüfte Site wird von `master` auf GitHub Pages veröffentlicht. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
+Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Die geprüfte Site wird von `master` auf GitHub Pages veröffentlicht. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Der Tag muss mit der in `game/project.godot` gesetzten und im Pausenmenü angezeigten Versionsnummer übereinstimmen. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
 
 Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der Web-Export erzeugt daraus das Favicon und das Apple-Touch-Icon für die Spielseite und die vorgeschaltete Website. Windows und macOS übernehmen es als App-Icon. Unter Linux dient es als Fenstericon und liegt zusätzlich als `after-class.png` im ZIP für Steam- oder Desktop-Verknüpfungen.
 

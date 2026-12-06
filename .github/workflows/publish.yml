@@ -19,6 +19,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check that the release tag matches the in-game version
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's|^config/version="\([^"]*\)"$|\1|p' game/project.godot)
+          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "Release tag $GITHUB_REF_NAME does not match project version $version."
+            exit 1
+          fi
       - name: Install Godot and matching export templates
         env:
           BUILD_DESKTOP: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
@@ -48,7 +56,10 @@ jobs:
           done
           desktop_test="$RUNNER_TEMP/after-class-desktop-test"
           unzip -q build/release/after-class-linux-x86_64.zip -d "$desktop_test"
-          "$desktop_test/after-class-linux-x86_64" --headless --fixed-fps 60 -- --agent-qa
+          set -o pipefail
+          "$desktop_test/after-class-linux-x86_64" --headless --fixed-fps 60 -- --agent-qa | tee "$desktop_test/playthrough.log"
+          grep -Fx "PASS pause menu version $GITHUB_REF_NAME" "$desktop_test/playthrough.log"
+          grep -Fx "PASS final stamp returns directly to corridor with a temporary notice" "$desktop_test/playthrough.log"
       - name: Upload the tested Pages site
         if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

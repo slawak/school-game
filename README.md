@@ -30,6 +30,7 @@ The project includes original 1920×1080 pixel-art backgrounds, character sheets
 Sound is on by default and remembers your preference. In a browser, click, tap, or press a keyboard key once to start playback if you're playing on a controller. You can mute it under **Pause → Sound**.
 
 Desktop fullscreen is borderless. The native Pause menu also has **Quit game**. In a browser, use a click, tap, or **F** to enter fullscreen because browsers don't accept a controller button as the required gesture.
+The Pause menu shows the game version beneath **RECESS**.
 
 Touch controls appear after the first tap, then stay available if you switch to keyboard or controller. In Pause, **Auto** means the game is waiting for the first tap, **On** means it has detected touch input, and **Off** disables the controls. Your preference is saved, and each new session waits for its own first tap before showing the overlay.
 
@@ -40,7 +41,7 @@ For a quick two-thumb test, hold Right with one thumb, press Jump with the other
 1. **Corridor.** Move beside a named door and enter. The view switches from an isometric walk to a side-scrolling platformer.
 2. **Classroom.** Short and long jumps clear different distances. Cross gaps and reach a checkpoint before challenging the teacher.
 3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw paper planes. Math uses equations, Music uses notes and beats, and Literature uses books and falling pages. In NaWi (science), watch out for bones. In Französisch (French), dodge miniature Eiffel Towers. In Deutsch (German), look out for flying letters.
-4. **Report card.** Winning records that subject's stamp. Return to the corridor for another subject. Six different stamps finish the school day.
+4. **Report card.** Winning records that subject's stamp and returns you to the corridor. Six different stamps finish the school day with a brief notice that doesn't interrupt play.
 
 ## Run or modify the source
 
@@ -149,7 +150,7 @@ The [publish workflow](.github/workflows/publish.yml) runs the headless Godot pl
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
-To publish a release, tag a tested commit on `master` with a new `vMAJOR.MINOR.PATCH` version and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled.
+To publish a release, update `config/version` in `game/project.godot`, tag the tested commit on `master` with the matching `vMAJOR.MINOR.PATCH` version, and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled.
 
 ```sh
 git tag -a v0.1.1 -m "After Class v0.1.1"

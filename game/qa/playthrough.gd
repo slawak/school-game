@@ -9,6 +9,8 @@ const StageArt = preload("res://art/stage_art.gd")
 const ActorArt = preload("res://art/actor_art.gd")
 const Sound = preload("res://audio/sound.gd")
 const Menu = preload("res://ui/pause_menu.gd")
+const Hud = preload("res://ui/hud.gd")
+const InputRouter = preload("res://input/input_router.gd")
 
 var game: Game
 var held: Array[StringName] = []
@@ -86,8 +88,7 @@ func clear_class(index: int) -> bool:
 			if seen_patterns.size() < 2:
 				failure = "Expected two teacher attack patterns, saw " + str(seen_patterns)
 				return false
-			var expected := Game.Phase.COMPLETE if index == game.rooms.size() - 1 else Game.Phase.CORRIDOR
-			if not game.cleared[index] or game.phase != expected:
+			if not game.cleared[index] or game.phase != Game.Phase.CORRIDOR:
 				failure = "Missing stamp or wrong phase after " + game.rooms[index].subject
 				return false
 			return true
@@ -167,6 +168,10 @@ func _check_options() -> bool:
 	_tap(Vector2(921,40))
 	if not game.paused or game.input_router.controls.touch_mode() != "Auto":
 		return false
+	var version := str(ProjectSettings.get_setting("application/config/version"))
+	if version.is_empty() or not game.menu.version_label.is_visible_in_tree() or game.menu.version_label.text != "v" + version:
+		failure = "Missing or incorrect pause menu version"
+		return false
 	_tap(touch)
 	if game.input_router.controls.touch_mode() != "Off":
 		return false
@@ -223,8 +228,27 @@ func _check_gamepad_options() -> bool:
 	await _press_pad("up")
 	await _press_pad("up")
 	await _press_pad("up")
+	if game.menu.options[game.menu.selection] != Menu.Option.RESUME:
+		failure = "Gamepad expected Resume, selected " + str(Menu.Option.keys()[game.menu.options[game.menu.selection]])
+		return false
 	await _press_pad("jump")
+	if game.paused:
+		failure = "Gamepad Resume did not close Pause"
 	return not game.paused
+
+func _check_term_return() -> bool:
+	var hud := game.get_node("Interface/Hud") as Hud
+	if game.phase != Game.Phase.CORRIDOR or game.paused or game.menu.visible:
+		return false
+	if game.input_router.context != InputRouter.Context.CORRIDOR or not hud.term_notice_visible:
+		return false
+	var start := game.corridor.feet
+	var toward_center: StringName = &"right" if start.x < 480.0 else &"left"
+	await drive([toward_center], 12)
+	if game.corridor.feet.distance_to(start) < 1.0 or not hud.term_notice_visible:
+		return false
+	await drive([], 190)
+	return not hud.term_notice_visible
 
 func _run() -> void:
 	game = get_parent() as Game
@@ -240,12 +264,13 @@ func _run() -> void:
 		return
 	print("PASS HD artwork and Vorbis audio")
 	if not _check_options():
-		push_error("FAIL default sound or touch controls in Pause")
+		push_error("FAIL pause settings: " + ("default sound or touch controls" if failure.is_empty() else failure))
 		get_tree().quit(1)
 		return
 	print("PASS default sound, pause settings, and touch visibility")
+	print("PASS pause menu version ", game.menu.version_label.text)
 	if not await _check_gamepad_options():
-		push_error("FAIL gamepad navigation or pause options")
+		push_error("FAIL gamepad navigation or pause options: " + failure)
 		get_tree().quit(1)
 		return
 	print("PASS gamepad pause navigation")
@@ -262,12 +287,16 @@ func _run() -> void:
 			return
 		await drive([], 2)
 		print("PASS %s classroom %s at physics tick %d" % [profile,game.rooms[index].subject,ticks])
+	if not await _check_term_return():
+		push_error("FAIL final stamp did not return to a playable corridor with a temporary notice")
+		get_tree().quit(1)
+		return
+	print("PASS final stamp returns directly to corridor with a temporary notice")
 	print("PASS all")
 	if OS.has_feature("web"):
 		get_tree().quit(0)
 		return
 	profile = "gamepad"
-	await _press_pad("jump")
 	await _press_pad("pause")
 	await _press_pad("up")
 	if game.paused and game.menu.options[game.menu.selection] == Menu.Option.QUIT:

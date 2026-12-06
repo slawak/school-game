@@ -13,17 +13,17 @@ var _nearby: ClassroomData
 var _stamps := 0
 var _stamp_total := 0
 var _paused := false
-var _complete := false
+var term_notice_visible := false
 
 
-func present(controls: GameInput, classroom: Classroom, nearby: ClassroomData, stamps: int, total: int, paused: bool, complete: bool) -> void:
+func present(controls: GameInput, classroom: Classroom, nearby: ClassroomData, stamps: int, total: int, paused: bool, term_notice: bool) -> void:
 	_controls = controls
 	_classroom = classroom
 	_nearby = nearby
 	_stamps = stamps
 	_stamp_total = total
 	_paused = paused
-	_complete = complete
+	term_notice_visible = term_notice
 	queue_redraw()
 
 
@@ -39,16 +39,17 @@ func _draw() -> void:
 	if in_class:
 		detail = _classroom.data.subject.to_upper() + "   /   %d HP" % _classroom.student.hp
 	Paint.label(self, Vector2(33, 59), detail, 14)
-	if not _complete:
-		var center := ViewSettings.PAUSE_CENTER
-		draw_circle(center, 23, Paint.INK)
-		for x: int in [-5, 5]:
-			draw_line(center + Vector2(x, -8), center + Vector2(x, 8), Paint.TEXT, 3)
+	var center := ViewSettings.PAUSE_CENTER
+	draw_circle(center, 23, Paint.INK)
+	for x: int in [-5, 5]:
+		draw_line(center + Vector2(x, -8), center + Vector2(x, 8), Paint.TEXT, 3)
 	if in_class:
 		_draw_classroom(accent)
-	elif not _complete:
+	else:
 		_draw_door_prompt()
-	if not _complete and not _paused:
+		if term_notice_visible and not _paused:
+			Paint.chip(self, Rect2(320, 79, 320, 36), "TERM COMPLETE   ·   %d/%d stamps" % [_stamps, _stamp_total], 16)
+	if not _paused:
 		_draw_input_hint()
 		if _controls.touch_visible():
 			_draw_controls(in_class)

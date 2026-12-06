@@ -1,5 +1,5 @@
 extends Node2D
-## Owns pause navigation, hit regions, and the term-complete panel.
+## Owns pause navigation, hit regions, and the version label.
 
 signal selected(option: Option, by_gesture: bool)
 
@@ -11,34 +11,30 @@ const MENU_ROW := Rect2(325, 150, 310, 44)
 const MENU_STEP := 51
 const NO_POINTER := -2
 
+@onready var version_label: Label = $Version
+
 var selection := 0
 var options: Array[Option] = []
 var _fullscreen_pointer := NO_POINTER
-var _complete := false
-var _stamp_total := 0
 var _sound := true
 var _touch_mode := "Auto"
 var _fullscreen := false
 var _show_gesture_hint := false
 
 
+func _ready() -> void:
+	version_label.text = "v" + str(ProjectSettings.get_setting("application/config/version"))
+
+
 func open(in_classroom: bool) -> void:
 	selection = 0
 	_fullscreen_pointer = NO_POINTER
-	_complete = false
 	options.assign([Option.RESUME, Option.SOUND, Option.TOUCH, Option.FULLSCREEN])
 	if in_classroom:
 		options.append(Option.CORRIDOR)
 	if not OS.has_feature("web"):
 		options.append(Option.QUIT)
 	show()
-
-
-func show_complete(stamp_total: int) -> void:
-	_complete = true
-	_stamp_total = stamp_total
-	show()
-	queue_redraw()
 
 
 func refresh(sound: bool, touch_mode: String, fullscreen: bool, show_gesture_hint: bool) -> void:
@@ -81,18 +77,11 @@ func row(index: int) -> Rect2:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, ViewSettings.SIZE), Color(0.04, 0.07, 0.12, 0.76))
-	if _complete:
-		draw_rect(Rect2(290, 142, 380, 292), Paint.INK)
-		draw_rect(Rect2(290, 142, 380, 4), Color("#FFD486"))
-		Paint.middle(self, Vector2(480, 226), "TERM COMPLETE", 34)
-		var message := "All %d classroom stamps earned." % _stamp_total
-		Paint.middle(self, Vector2(480, 270), message, 18)
-		Paint.chip(self, Rect2(363, 318, 234, 44), "Return to corridor", 18)
-	elif not options.is_empty():
+	if not options.is_empty():
 		var bottom := row(options.size() - 1).end.y
 		draw_rect(Rect2(285, 74, 390, bottom - 74 + 45), Paint.INK)
 		draw_rect(Rect2(285, 74, 390, 4), Color("#FFD486"))
-		Paint.middle(self, Vector2(480, 125), "RECESS", 33)
+		Paint.middle(self, Vector2(480, 117), "RECESS", 33)
 		for i in options.size():
 			var rect := row(i)
 			Paint.chip(self, rect, _caption(options[i]), 17)

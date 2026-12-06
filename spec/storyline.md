@@ -17,7 +17,7 @@ Die Fächer haben keine eigene Dialoghandlung. Die Geschichte wird über den Sch
 
 ## S-03 Ende und Wiedereinstieg
 
-Der Schultag ist abgeschlossen, wenn für **jedes konfigurierte Fach** ein Stempel vorliegt. Mehrfachsiege im selben Fach erhöhen die Zahl nicht. Nach dem Rückweg vom letzten noch offenen Fach erscheint `TERM COMPLETE` mit der Zahl der verdienten Stempel. Bestätigen führt wieder in den Flur. Der Abschluss sperrt keine Türen.
+Der Schultag ist abgeschlossen, wenn für **jedes konfigurierte Fach** ein Stempel vorliegt. Mehrfachsiege im selben Fach erhöhen die Zahl nicht. Nach dem Rückweg vom letzten noch offenen Fach erscheint im Flur für drei Sekunden aktiver Spielzeit `TERM COMPLETE` mit der Zahl der verdienten Stempel. Die Meldung muss nicht bestätigt werden. Die Figur kann sich sofort bewegen und der Abschluss sperrt keine Türen.
 
 Stempel bleiben zwischen Sitzungen erhalten. Das Spiel startet im Flur, auch wenn bereits alle Stempel vorhanden sind. Nach einem weiteren Klassenzimmersieg mit vollständigem Stempelsatz erscheint die Abschlussanzeige erneut.
 

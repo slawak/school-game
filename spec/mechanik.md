@@ -44,11 +44,11 @@ Das Touch-Overlay startet im Modus `Auto` und wird durch die erste Berührung si
 | 3 | Bodenangriff | Zwei versetzte Projektile laufen bodennah in Richtung der Figur. Je nach Raum hüpfen sie. |
 
 - Gegnerische Treffer ziehen der Spielfigur 1 Lebenspunkt ab. Danach ist sie 1,15 s unverwundbar und blinkt.
-- Bei 0 Lebenspunkten der Lehrkraft werden alle Projektile entfernt und der Stempel sofort gespeichert. Nach 1,2 s kehrt das Spiel in den Flur zurück und zeigt bei vollständigem Satz den Abschluss. Während der kurzen Bestätigung gibt es keine weiteren Kampfaktionen.
+- Bei 0 Lebenspunkten der Lehrkraft werden alle Projektile entfernt und der Stempel sofort gespeichert. Nach 1,2 s kehrt das Spiel in den Flur zurück. Während dieser kurzen Siegesmeldung gibt es keine weiteren Kampfaktionen.
 
 ## M-05 Pause, Anzeigen und Rückmeldung
 
-- Pause stoppt das Fortschreiten der Szenerie und des Kampfes. Bei Fokusverlust pausiert das Spiel im Klassenzimmer automatisch. Im Pausenmenü sind Fortsetzen, Ton, Touch und Vollbild verfügbar. Im Klassenzimmer gibt es zusätzlich die Rückkehr zum Flur. Auf Desktop ist `Quit game` im Flur und im Klassenzimmer verfügbar.
+- Pause stoppt das Fortschreiten der Szenerie und des Kampfes. Bei Fokusverlust pausiert das Spiel im Klassenzimmer automatisch. Im Pausenmenü stehen die Releaseversion, Fortsetzen, Ton, Touch und Vollbild. Im Klassenzimmer gibt es zusätzlich die Rückkehr zum Flur. Auf Desktop ist `Quit game` im Flur und im Klassenzimmer verfügbar.
 - Das HUD zeigt im Flur das Verhältnis von gesammelten zu konfigurierten Stempeln und einen Hinweis zur nächstgelegenen Tür. Im Klassenzimmer zeigt es Fach und Lebenspunkte, in der Arena zusätzlich den Namen und die Lebensleiste der Lehrkraft.
 - Kurze Meldungen begleiten Eintritt, Checkpoint, Arena und Stempel. Es gibt getrennte Musik für Flur und Fächer sowie Klangeffekte für Ereignisse. Browser-Ton benötigt zunächst eine Tastatur-, Maus- oder Touch-Geste. Ein Gamepad-Knopf allein aktiviert ihn nicht.
 - Vollbild im Browser braucht beim Einschalten eine geeignete Geste. `F`, ein Klick oder ein Antippen funktioniert. Wählt man Vollbild nur per Gamepad aus, zeigt das Spiel den Hinweis auf die nötige Geste.

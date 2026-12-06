@@ -9,9 +9,8 @@ signal pause_requested
 signal menu_confirmed
 signal menu_pointer(id: int, point: Vector2, pressed: bool)
 signal corridor_tapped(point: Vector2)
-signal completion_dismissed
 
-enum Context { CORRIDOR, CLASSROOM, PAUSED, COMPLETE }
+enum Context { CORRIDOR, CLASSROOM, PAUSED }
 
 const GameInput = preload("res://input/game_input.gd")
 const ViewSettings = preload("res://data/view_settings.gd")
@@ -62,11 +61,9 @@ func _pointer(id: int, point: Vector2, pressed: bool) -> void:
 		controls.release(id)
 		if context == Context.PAUSED:
 			menu_pointer.emit(id, point, false)
-	elif context != Context.COMPLETE and point.distance_to(ViewSettings.PAUSE_CENTER) <= 28:
+	elif point.distance_to(ViewSettings.PAUSE_CENTER) <= 28:
 		pause_requested.emit()
 	elif context == Context.PAUSED:
 		menu_pointer.emit(id, point, true)
-	elif context == Context.COMPLETE:
-		completion_dismissed.emit()
 	elif not controls.press(id, point, context == Context.CLASSROOM) and context == Context.CORRIDOR:
 		corridor_tapped.emit(point)

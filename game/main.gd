@@ -1,8 +1,9 @@
 extends Node2D
 ## Composes the game scenes and coordinates transitions, stamps, and preferences.
 
-enum Phase { CORRIDOR, CLASSROOM, COMPLETE }
+enum Phase { CORRIDOR, CLASSROOM }
 
+const TERM_NOTICE_TIME := 3.0
 const ClassroomData = preload("res://data/classroom_data.gd")
 const Classroom = preload("res://classroom/classroom.gd")
 const Corridor = preload("res://hall/hall.gd")
@@ -34,6 +35,7 @@ var _preferences: Preferences
 var _qa_run := false
 var _audio_activated := not OS.has_feature("web")
 var _audio_focused := true
+var _term_notice_left := 0.0
 
 
 func _ready() -> void:
@@ -68,7 +70,6 @@ func _connect_components() -> void:
 	input_router.touch_requested.connect(_toggle_touch)
 	input_router.pause_requested.connect(func() -> void: _set_paused(not paused))
 	input_router.menu_confirmed.connect(func() -> void: menu.confirm(true))
-	input_router.completion_dismissed.connect(_dismiss_completion)
 	input_router.corridor_tapped.connect(corridor.tap_door)
 	input_router.menu_pointer.connect(_menu_pointer)
 
@@ -88,7 +89,7 @@ func _notification(what: int) -> void:
 func _physics_process(dt: float) -> void:
 	var controls := input_router.controls
 	controls.sample()
-	if controls.pressed(&"pause") and phase != Phase.COMPLETE:
+	if controls.pressed(&"pause"):
 		_set_paused(not paused)
 	if paused:
 		menu.move_selection(int(controls.pressed(&"down")) - int(controls.pressed(&"up")))
@@ -97,17 +98,16 @@ func _physics_process(dt: float) -> void:
 		elif controls.pressed(&"throw") and phase == Phase.CLASSROOM:
 			_return_to_corridor()
 	else:
+		_term_notice_left = maxf(0.0, _term_notice_left - dt)
 		var confirm := controls.pressed(&"jump") or controls.pressed(&"throw")
 		match phase:
 			Phase.CORRIDOR: corridor.step(dt, controls.motion(), confirm)
 			Phase.CLASSROOM: classroom.step(dt, controls)
-			Phase.COMPLETE:
-				if confirm:
-					_dismiss_completion()
 	_refresh()
 
 
 func _enter_classroom(index: int) -> void:
+	_term_notice_left = 0.0
 	room_index = index
 	phase = Phase.CLASSROOM
 	input_router.context = InputRouter.Context.CLASSROOM
@@ -125,20 +125,13 @@ func _record_stamp() -> void:
 func _finish_classroom() -> void:
 	_return_to_corridor()
 	if _all_stamps():
-		phase = Phase.COMPLETE
-		input_router.context = InputRouter.Context.COMPLETE
-		menu.show_complete(rooms.size())
+		_term_notice_left = TERM_NOTICE_TIME
 
 
 func _return_to_corridor() -> void:
 	corridor.return_from(room_index, classroom.student.facing)
 	classroom.leave()
 	corridor.show()
-	phase = Phase.CORRIDOR
-	_set_paused(false)
-
-
-func _dismiss_completion() -> void:
 	phase = Phase.CORRIDOR
 	_set_paused(false)
 
@@ -201,6 +194,6 @@ func _refresh() -> void:
 	_sound.sync(sound_on and _audio_activated and not _qa_run, track, paused or not _audio_focused)
 	var near := corridor.nearest_door() if phase == Phase.CORRIDOR else -1
 	var controls := input_router.controls
-	_hud.present(controls, classroom if phase == Phase.CLASSROOM else null, rooms[near] if near >= 0 else null, cleared.count(true), rooms.size(), paused, phase == Phase.COMPLETE)
+	_hud.present(controls, classroom if phase == Phase.CLASSROOM else null, rooms[near] if near >= 0 else null, cleared.count(true), rooms.size(), paused, _term_notice_left > 0.0)
 	if paused:
 		menu.refresh(sound_on, controls.touch_mode(), _window.is_fullscreen(), _window.needs_gesture)
