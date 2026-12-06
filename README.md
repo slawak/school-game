@@ -1,0 +1,85 @@
+# After Class
+
+A student has three classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw paper planes to earn a class stamp. All three rooms are open from the start. Revisit them in any order.
+
+## Play
+
+**[Open After Class](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/)** selects Godot on WebGL 2 devices and the lightweight arcade elsewhere. The URL is public.
+
+- **[Browser arcade](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/play/)** — a small, dependency-free Canvas 2D edition with touch buttons visible on desktop and mobile.
+- **[Godot edition](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/godot/)** — the GDScript project running in the Godot WebAssembly runtime. The hosted shell downloads the runtime from the Godot demo project's GitHub Pages site and the school game pack from this site. A standard editor export can host both on your own domain.
+- **[Reusable source](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. Godot retains its own license.
+
+Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
+
+## Controls
+
+| Intent | Keyboard | Standard controller / Steam Deck | Touchscreen |
+| --- | --- | --- | --- |
+| Walk the corridor | Arrows or WASD | Left stick or D-pad | Direction buttons |
+| Enter the nearby door | Enter or Space | West or south face button (Xbox X or A) | Enter |
+| Move in class | Left/right arrows or A/D | Left stick or D-pad | Hold left/right |
+| Jump | Space, hold for height | South face button (A) | Hold Jump |
+| Throw a paper plane | X or J | West face button (X) | Throw |
+| Pause | Escape or P | Start/Menu | Pause |
+
+For a quick two-thumb test, hold Right with one thumb, press Jump with the other, then release Jump while holding Right. The student should keep running. Landscape gives the widest view of a classroom. Press a button on your gamepad while the game is focused so the browser can discover it.
+
+## The player's loop
+
+1. **Corridor.** Move beside a named door and enter. The view switches from an isometric walk to a side-scrolling platformer.
+2. **Classroom.** Short and long jumps clear different distances. Cross gaps and reach a checkpoint before challenging the teacher.
+3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw paper planes. Math uses equations, music uses notes and beats, and literature uses books and falling pages.
+4. **Report card.** Winning records that subject's stamp. Return to the corridor for another subject. Three different stamps finish the school day.
+
+## Run or modify the source
+
+Run these commands from the project root. On Steam Deck, use Konsole in Desktop Mode. The Makefile requires GNU Make 4.3 or later and finds `godot4`, `godot`, or the Godot Flatpak (`org.godotengine.Godot`). If you use a different installation, pass `GODOT=/path/to/godot`.
+
+```sh
+make help         # List all commands
+make run          # Play the native game directly
+make editor       # Open the Godot project for editing
+```
+
+Without Make, import `game/project.godot` in Godot 4 and click **Run Project** or press **F5**. Edit `game/main.gd` for gameplay and `game/art.gd` for rendering. PNGs live in `game/art/`. To redraw the illustrations, run `python3 tools/draw_art.py` for the environments and `python3 tools/draw_people.py` for the characters, with Pillow installed.
+
+The Canvas edition is in `dist/play/`. Its simulation and input live in `game.js`; its graphics live in `draw.js`. It can ship on its own. Changes to movement or attacks in one edition must be ported explicitly to the other.
+
+### Build and serve the WebAssembly edition
+
+On a fresh Godot install, run `make editor` and open **Editor → Manage Export Templates**. Install the Web templates for that editor version. For this single-threaded preset, Godot looks for `web_nothreads_release.zip` and `web_nothreads_debug.zip` in its template folder. Install them from the same editor you build with because the Steam Deck Flatpak uses a separate template folder from a native Godot install.
+
+```sh
+make web         # Export a self-contained build to build/godot/ (also make wasm)
+make serve-web   # Build if needed, then serve at http://127.0.0.1:8000/
+```
+
+`make serve-web` starts the Python 3 server only after the export succeeds. If Godot reports `No export template found at the expected path`, install the matching templates in the location it lists, then rerun the command. The default preview port is 8000 because Steam can already use 8080. Use `make serve-web PORT=8001` if 8000 is busy. The Godot build needs a WebGL 2 browser. Keep the entire export folder together when publishing it. Without Make, use **Project → Export → Web** in Godot and name the output `index.html`.
+
+### Preview the lightweight arcade or the published site
+
+```sh
+make serve-arcade   # Serve only the Canvas edition, no Godot or templates needed
+make site           # Build the hosted game pack and source ZIP in dist/
+make serve-site     # Build and preview dist/ at http://127.0.0.1:8000/
+```
+
+The hosted Godot launcher in `dist/godot/` downloads the engine from the Godot demo site. Use `make web` for an export that serves its own engine. Publish `dist/` on an HTTPS static host to keep the edition picker, lightweight arcade, and source download together.
+
+## The agent's test loop
+
+The driver observes a snapshot, chooses ordinary player actions, advances frames and inspects the result. It walks to the doors, jumps before the gaps and aims at each teacher. A passing run requires the game itself to award the stamps. A snapshot provides game state for decisions; it does not set a student's position or a teacher's health.
+
+1. Edit one mechanic, such as jump height, attack speed or the touch layout.
+2. Run `make test-arcade` (Node 18+) for a quick Canvas playthrough or `make test-matrix` for all nine classroom × input combinations. The fixture loads the shipped JavaScript, injects keyboard, pointer, and gamepad input, and controls time without a graphics driver.
+3. Run `make test-godot` for the headless GDScript playthrough with isolated saves, or `make test` for both the Canvas matrix and Godot. Neither test suite needs Web export templates.
+4. Inspect the first failed action and game state, change the relevant implementation, and rerun. Finish with a real phone and Deck for touch-target placement, browser startup, controller mapping and frame pacing.
+
+### Recorded test results
+
+The Canvas playthrough passed all **nine subject × input combinations**. Reproduce the full matrix with `node tests/playthrough.mjs --matrix`. The tests observed both attacks from every teacher, separate touch releases while moving, checkpoint recovery, a controller stick dead zone, pause/resume, and stamps and the sound setting surviving a simulated reload. Door-tap coordinates passed at three stage sizes: 390×600, 844×285 and 960×540. Offscreen render checks inspected the corridor and classroom frames. These tests do not measure display latency or physical-device performance.
+
+The Godot driver lives in `game/qa/playthrough.gd`. [Watch its browser run](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/godot/?qa=1) to see a keyboard run through Math, multitouch through Music, and a controller run through Literature. It skips player saves and reports its own results in the page. A normal play session uses the link without the query parameter.
+
+The published Godot 4.7.1 WebAssembly runtime passed all three classrooms in headless mode: Math on keyboard at physics tick 905, Music on two synthetic touch contacts at tick 1937, and Literature on a simulated gamepad at tick 2860. Each run required observing at least two teacher attacks. The test browser had no WebGL 2, so the Godot rendering path was not visually verified. In that same browser, the public Canvas edition rendered the corridor and Math classroom and responded to jumping. Physical phones and Steam Deck controls remain untested.
