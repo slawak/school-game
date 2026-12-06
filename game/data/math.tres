@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/math.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/math_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/math.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+stamp_key = "Math"
+subject = "Math"
+teacher_name = "Professor Delta"
+door = Vector2(275, 230)
+accent = Color(0.560784, 0.827451, 0.678431, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+platforms = Array[Rect2]([Rect2(0, 416, 350, 140), Rect2(425, 394, 215, 164), Rect2(708, 359, 165, 200), Rect2(945, 402, 245, 156), Rect2(1260, 416, 800, 144)])
+theme = 0
+attack_names = PackedStringArray("Equation volley", "Falling fractions", "Sine wave")
+ground_bounce = 20.0

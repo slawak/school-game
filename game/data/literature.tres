@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/literature.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/literature_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/literature.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+stamp_key = "Literature"
+subject = "Literature"
+teacher_name = "Ms. Quill"
+door = Vector2(655, 324)
+accent = Color(0.847059, 0.721569, 0.894118, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+platforms = Array[Rect2]([Rect2(0, 416, 330, 144), Rect2(399, 397, 170, 163), Rect2(640, 350, 192, 210), Rect2(902, 382, 222, 178), Rect2(1200, 416, 860, 144)])
+theme = 2
+attack_names = PackedStringArray("Flying books", "Falling footnotes", "Rolling scroll")
+volley_spread = 0.2
+volley_speed = 210.0
+volley_gravity = 14.0
+fall_spacing = 80.0
+fall_drift = 18.0
+fall_speed = 235.0
+ground_speed = 229.0

@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://classroom/classroom.gd" id="1"]
+[ext_resource type="Script" path="res://classroom/student.gd" id="2"]
+[ext_resource type="Script" path="res://classroom/classroom_view.gd" id="3"]
+
+[sub_resource type="RectangleShape2D" id="StudentShape"]
+size = Vector2(24, 40)
+
+[node name="Classroom" type="Node2D"]
+visible = false
+script = ExtResource("1")
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="Student" type="CharacterBody2D" parent="."]
+floor_snap_length = 4.0
+script = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Student"]
+position = Vector2(0, -20)
+shape = SubResource("StudentShape")
+
+[node name="View" type="Node2D" parent="."]
+script = ExtResource("3")

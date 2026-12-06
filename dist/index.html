@@ -1,15 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#183c37"><title>After Class</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;background:#183c37;color:#f9edce;font:1rem/1.6 system-ui}a{color:#ffd17c}</style></head>
-<body><main><h1>After Class</h1><p><a href="./godot/">Play in Godot</a> · <a href="./play/">Play the lightweight edition</a></p><a href="./after-class-source.zip" download>Download the source</a></main>
-<script>
-let edition = "./play/";
-try {
-  const renderer = document.createElement("canvas").getContext("webgl2");
-  if (renderer && typeof WebAssembly !== "undefined") {
-    edition = "./godot/";
-    renderer.getExtension("WEBGL_lose_context")?.loseContext();
-  }
-} catch {}
-location.replace(edition);
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c37">
+  <title>After Class</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#183c37;color:#f9edce;font:1rem/1.6 system-ui}
+    main{max-width:34rem;padding:1.5rem}
+    a{color:#ffd17c}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>After Class</h1>
+    <p id="requirements">The browser game needs WebGL 2 and WebAssembly. <a href="./godot/">Play After Class</a>.</p>
+    <p><a href="https://github.com/slawak/school-game/releases">Download a desktop build</a> or <a href="./after-class-source.zip" download>get the source</a>.</p>
+  </main>
+  <script>
+    try {
+      if (typeof WebAssembly !== "undefined") {
+        const renderer = document.createElement("canvas").getContext("webgl2");
+        if (renderer) {
+          renderer.getExtension("WEBGL_lose_context")?.loseContext();
+          location.replace("./godot/");
+        }
+      }
+    } catch {}
+  </script>
+</body>
+</html>

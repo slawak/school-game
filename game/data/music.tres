@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/music.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/music_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/music.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+stamp_key = "Music"
+subject = "Music"
+teacher_name = "Maestra Reed"
+door = Vector2(465, 277)
+accent = Color(1, 0.780392, 0.513725, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+platforms = Array[Rect2]([Rect2(0, 416, 315, 144), Rect2(389, 385, 190, 175), Rect2(642, 352, 182, 208), Rect2(895, 390, 242, 170), Rect2(1214, 416, 846, 144)])
+theme = 1
+attack_names = PackedStringArray("Staccato notes", "Chord cascade", "Bass wave")
+attack_interval = 2.3
+volley_spread = 0.18
+volley_speed = 190.0
+fall_spacing = 71.0
+fall_drift = 9.0
+fall_speed = 220.0
+ground_speed = 217.0

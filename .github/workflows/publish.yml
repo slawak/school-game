@@ -19,9 +19,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
       - name: Install Godot and matching export templates
         env:
           BUILD_DESKTOP: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
@@ -35,7 +32,7 @@ jobs:
           echo "GODOT=$install_dir/bin/godot" >> "$GITHUB_ENV"
           echo "XDG_DATA_HOME=$install_dir/share" >> "$GITHUB_ENV"
       - name: Test, build and package
-        run: make test release-assets
+        run: make test-matrix release-assets
       - name: Export and smoke-test desktop packages
         if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |
@@ -110,7 +107,7 @@ jobs:
           - **Linux / Steam Deck** and **Windows** — x86-64.
           - **macOS** — Intel and Apple Silicon. The app is not notarized, so macOS may block the first launch.
           - **Web** — [play online](https://slawak.github.io/school-game/) or serve the extracted Web ZIP over HTTP.
-          - **Editable source** — both editions, original assets, and build tools.
+          - **Editable source** — the Godot project, original assets, and build tools.
           EOF
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "After Class $GITHUB_REF_NAME" --notes-file "$notes" \

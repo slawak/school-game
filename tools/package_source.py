@@ -1,4 +1,4 @@
-"""Bundle the editable game, artwork, static player, test scripts and README."""
+"""Bundle the editable game, artwork, site files, test scripts and README."""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 

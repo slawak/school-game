@@ -9,7 +9,6 @@ from functools import lru_cache
 import math
 from pathlib import Path
 import random
-from shutil import copyfile
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -87,9 +86,7 @@ class Mix:
         if sys.byteorder != "little":
             pcm.byteswap()
         native = ROOT / "game" / "audio" / f"{name}.ogg"
-        arcade = ROOT / "dist" / "play" / "audio" / native.name
-        for path in (native, arcade):
-            path.parent.mkdir(parents=True, exist_ok=True)
+        native.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory() as tmp:
             wav = Path(tmp) / "mix.wav"
             with wave.open(str(wav), "wb") as stream:
@@ -97,7 +94,6 @@ class Mix:
                 stream.writeframes(pcm.tobytes())
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-c:a", "libvorbis",
                             "-q:a", "5", "-fflags", "+bitexact", str(native)], check=True)
-        copyfile(native, arcade)
         print(f"{name:12s} {self.frames / RATE:5.2f}s {native.stat().st_size:7,d} bytes", flush=True)
 
 

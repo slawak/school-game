@@ -1,7 +1,6 @@
 """Draw original pixel art at its output resolution from logical coordinates."""
 
 from pathlib import Path
-from shutil import copyfile
 
 from PIL import ImageDraw
 
@@ -44,9 +43,6 @@ class PixelDraw:
 
 
 def save_art(image, name):
-    native = ROOT / "game" / "art" / name
-    arcade = ROOT / "dist" / "play" / "art" / name
-    for path in (native, arcade):
-        path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(native, optimize=True)
-    copyfile(native, arcade)
+    output = ROOT / "game" / "art" / name
+    output.parent.mkdir(parents=True, exist_ok=True)
+    image.save(output, optimize=True)

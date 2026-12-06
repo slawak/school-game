@@ -1,6 +1,41 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
+[ext_resource type="Script" path="res://hall/hall.gd" id="2"]
+[ext_resource type="PackedScene" path="res://classroom/classroom.tscn" id="3"]
+[ext_resource type="Script" path="res://input/input_router.gd" id="4"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="5"]
+[ext_resource type="Script" path="res://ui/pause_menu.gd" id="6"]
+[ext_resource type="Script" path="res://audio/sound.gd" id="7"]
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="8"]
+[ext_resource type="Resource" path="res://data/math.tres" id="9"]
+[ext_resource type="Resource" path="res://data/music.tres" id="10"]
+[ext_resource type="Resource" path="res://data/literature.tres" id="11"]
 
 [node name="AfterClass" type="Node2D"]
+texture_filter = 1
 script = ExtResource("1")
+rooms = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+
+[node name="Corridor" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Classroom" parent="." instance=ExtResource("3")]
+
+[node name="InputRouter" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Node2D" parent="Interface"]
+script = ExtResource("5")
+
+[node name="PauseMenu" type="Node2D" parent="Interface"]
+visible = false
+script = ExtResource("6")
+
+[node name="Sound" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Music" type="AudioStreamPlayer" parent="Sound"]
+volume_db = -7.5

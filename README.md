@@ -4,16 +4,14 @@ A student has three classrooms left before the last bell. Walk the illustrated i
 
 ## Play
 
-**[Open After Class on GitHub Pages](https://slawak.github.io/school-game/)** selects Godot on WebGL 2 devices and the lightweight arcade elsewhere.
+**[Play After Class in your browser](https://slawak.github.io/school-game/)**. The browser build needs WebGL 2 and WebAssembly. It runs the same Godot project as the desktop downloads.
 
-- **[Browser arcade](https://slawak.github.io/school-game/play/)** — a small, dependency-free Canvas 2D edition with controls for keyboard, controller, and touch.
-- **[Godot edition](https://slawak.github.io/school-game/godot/)** — a self-contained export that serves its own WebAssembly runtime and game pack.
-- **[Reusable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. The distribution includes Godot's license and third-party notices.
-- **[GitHub releases](https://github.com/slawak/school-game/releases)** — download the native Godot game for Linux/Steam Deck, Windows, or macOS, plus the Web build and editable source.
+- **[Desktop and Web downloads](https://github.com/slawak/school-game/releases)** — Linux/Steam Deck, Windows, macOS, and a self-contained browser export.
+- **[Editable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the Godot project, original artwork, tests, and build scripts.
 
-Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
+Stamps and preferences are stored locally on the device or in the browser. Private browsing and clearing site data can remove progress. There are no accounts or server-side game logic.
 
-Both editions use the same 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and original 44.1 kHz stereo chiptunes. The corridor and each classroom have their own music, with ten cues for gameplay and menus. The music and effects use no third-party samples and are royalty-free under this project's MIT license.
+The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The corridor and each classroom have their own music, with ten cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
 
 ## Controls
 
@@ -52,13 +50,13 @@ Run the commands from the project root in a terminal. On Steam Deck, use **Konso
 
 | Command | What else you need |
 | --- | --- |
-| `make run`, `make editor` | The **Godot 4 editor**. No export templates needed. |
-| `make run-desktop` | `unzip`. If the local release ZIP needs building, also install the **Godot 4 editor**, its matching template for your OS, and **Python 3**. |
-| `make desktop` | The **Godot 4 editor**, matching **Linux x86-64, Windows x86-64, and macOS export templates**, and **Python 3**. CI uses Godot 4.7.2. |
-| `make web` | The **Godot 4 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
+| `make run`, `make editor` | The **Godot 4.7 editor**. No export templates needed. |
+| `make run-desktop` | `unzip`. If the local release ZIP needs building, also install the **Godot 4.7 editor**, its matching template for your OS, and **Python 3**. |
+| `make desktop` | The **Godot 4.7 editor**, matching **Linux x86-64, Windows x86-64, and macOS export templates**, and **Python 3**. CI uses Godot 4.7.2. |
+| `make web` | The **Godot 4.7 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
 | `make serve-web` | The Web build requirements, **Python 3** for the local server, and a **WebGL 2** browser to play. |
-| `make serve-arcade`, `make site`, `make serve-site` | **Python 3**. No local Godot installation needed. |
-| `make test` | **Godot 4** for the headless playthrough and **Node.js 18 or later** for the Canvas tests. No export templates needed. |
+| `make site`, `make serve-site` | The Web build requirements and **Python 3**. |
+| `make test`, `make test-matrix` | **Godot 4.7**. No export templates needed. |
 
 On Steam Deck, you can install Godot from **Discover**. The Makefile finds `godot4`, `godot`, or the Godot Flatpak (`org.godotengine.Godot`). To use a different Godot executable, pass `GODOT=/path/to/godot`.
 
@@ -71,7 +69,7 @@ make run-desktop  # Play the packaged release for your OS
 make editor       # Open the Godot project for editing
 ```
 
-Without Make, import `game/project.godot` in Godot 4 and click **Run Project** or press **F5**. Edit `game/main.gd` for gameplay and `game/art.gd` for rendering.
+Without Make, import `game/project.godot` in Godot 4.7 and click **Run Project** or press **F5**.
 
 To set startup options for a native run, pass them after `--` when launching the executable, or through `ARGS` with Make:
 
@@ -92,9 +90,20 @@ The macOS build supports Intel and Apple Silicon. It is ad-hoc signed but not no
 
 ### Rebuild the artwork and sound
 
-Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with the `libvorbis` encoder. The artwork lives in `tools/draw_art.py` and `tools/draw_people.py`, and `tools/make_audio.py` contains the score and synthesizer. The build writes identical PNGs and Oggs into `game/` and `dist/play/`. The assets are already bundled, so these tools aren't needed to play, test, or export the game.
+Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with the `libvorbis` encoder. The artwork lives in `tools/draw_art.py` and `tools/draw_people.py`, and `tools/make_audio.py` contains the score and synthesizer. The build writes PNGs to `game/art/` and Oggs to `game/audio/`. The assets are already bundled, so these tools aren't needed to play, test, or export the game.
 
-The Canvas edition is in `dist/play/`. Its simulation and input live in `game.js`; its graphics live in `draw.js`. It can ship on its own. Changes to movement or attacks in one edition must be ported explicitly to the other.
+### Project structure
+
+| To change | Start here |
+| --- | --- |
+| Scene transitions and term progress | `game/main.tscn` and `game/main.gd` |
+| Corridor walking and doors | `game/hall/hall.gd` |
+| Level layout, teacher tuning, sprites, and music | The classroom resources in `game/data/` |
+| Jumping, attacks, and hit detection | `game/classroom/student.gd`, `teacher.gd`, `projectile.gd`, and `classroom.gd` |
+| World rendering, music, and the interface | `game/art/`, `game/classroom/classroom_view.gd`, `game/audio/sound.gd`, and `game/ui/` |
+| Controls and saves | Godot's Project Settings → Input Map, `game/input/`, and `game/data/preferences.gd` |
+
+To add a classroom, duplicate a `.tres` in `game/data/` and add it to **Rooms** on the root node of `main.tscn`. Give it a unique **Stamp Key** (existing keys are save identifiers), position its door on the corridor background, then set the platform layout, checkpoint indices, background, teacher sheet, and score. Wider rooms can set their world width and move the teacher and student spawn in the same resource. The three attack names match the volley, falling shot, and ground shot in that order. Tune those attacks in the resource or add a new behavior in `teacher.gd` and a matching look in `art/projectile_art.gd`. Placement beyond the existing stage also means updating the corridor background or bounds. The root scene listens for classroom signals, so adding a room with the existing mechanics doesn't require changing `main.gd`.
 
 ### Build and serve the WebAssembly edition
 
@@ -107,21 +116,18 @@ make serve-web   # Build if needed, then serve at http://127.0.0.1:8000/
 
 `make serve-web` starts the server only after the export succeeds. If Godot reports `No export template found at the expected path`, install the matching templates in the location it lists, then rerun the command. The default preview port is 8000 because Steam can already use 8080. Use `make serve-web PORT=8001` if 8000 is busy. Keep the entire export folder together when publishing it. Without Make, use **Project → Export → Web** in Godot and name the output `index.html`.
 
-### Preview the lightweight arcade or the published site
+### Preview the published site
 
 ```sh
-make serve-arcade   # Serve only the Canvas edition, no Godot or templates needed
-make site           # Build the hosted game pack and source ZIP in dist/
-make serve-site     # Build and preview dist/ at http://127.0.0.1:8000/
+make site        # Stage the site, Godot export, and editable source in build/pages/
+make serve-site  # Build and preview the staged site
 ```
-
-The hosted Godot launcher in `dist/godot/` downloads the engine from the Godot demo site. Use `make web` for an export that serves its own engine. Publish `dist/` on an HTTPS static host to keep the edition picker, lightweight arcade, and source download together.
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs the full Canvas test matrix, the headless Godot playthrough, and an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all nine classroom and input combinations, plus an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
-To reproduce the web checks and archives locally, run `make test release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
+To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
 To publish a release, tag a tested commit on `master` with a new `vMAJOR.MINOR.PATCH` version and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled.
 
@@ -130,19 +136,10 @@ git tag -a v0.1.1 -m "After Class v0.1.1"
 git push origin v0.1.1
 ```
 
-## The agent's test loop
+## Tests
 
-The driver observes a snapshot, chooses ordinary player actions, advances frames and inspects the result. It walks to the doors, jumps before the gaps and aims at each teacher. A passing run requires the game itself to award the stamps. A snapshot provides game state for decisions; it does not set a student's position or a teacher's health.
+- `make test` clears Math with keyboard input, Music with multitouch, and Literature with a gamepad.
+- `make test-matrix` clears every classroom with each of the three input methods.
+- `make test-pages` serves the staged site under `/school-game/` and checks the WebAssembly runtime, Godot game pack, and source download.
 
-1. Edit one mechanic, such as jump height, attack speed or the touch layout.
-2. Run `make test-arcade` (Node 18+) for a quick Canvas playthrough or `make test-matrix` for all nine classroom × input combinations. `make test-audio` checks the shared assets and music and cue playback logic. These tests run without a graphics driver.
-3. Run `make test-godot` for the headless GDScript playthrough with isolated saves, or `make test` for both the Canvas matrix and Godot. Neither test suite needs Web export templates.
-4. Inspect the first failed action and game state, change the relevant implementation, and rerun. Finish with a real phone and Deck for touch-target placement, browser startup, controller mapping and frame pacing.
-
-### Recorded test results
-
-The Canvas playthrough passed all **nine subject × input combinations**. Reproduce the full matrix with `node tests/playthrough.mjs --matrix`. The tests observed both attacks from every teacher, separate touch releases while moving, checkpoint recovery, a controller stick dead zone, pause/resume, and stamps and the sound setting surviving a simulated reload. Door-tap coordinates passed at three stage sizes: 390×600, 844×285 and 960×540. Offscreen render checks inspected the corridor and classroom frames. These tests do not measure display latency or physical-device performance.
-
-Run `make test-godot` to replay Math with keyboard input, Music with multitouch, and Literature with a gamepad. The driver in `game/qa/playthrough.gd` skips player saves and reports its results in the terminal.
-
-The published Godot 4.7.1 WebAssembly runtime passed all three classrooms in headless mode: Math on keyboard at physics tick 905, Music on two synthetic touch contacts at tick 1937, and Literature on a simulated gamepad at tick 2860. Each run required observing at least two teacher attacks. The test browser had no WebGL 2, so the Godot rendering path was not visually verified. In that same browser, the public Canvas edition rendered the corridor and Math classroom and responded to jumping. Physical phones and Steam Deck controls remain untested.
+The driver in `game/qa/playthrough.gd` uses normal input and observes the game without setting positions or health. It checks pause navigation, the touch overlay, media imports, jumping while moving, and at least two attacks per teacher before earning stamps. The headless tests isolate player saves. Use a phone or Steam Deck for physical controls, rendering, sound, and frame-pacing checks.
