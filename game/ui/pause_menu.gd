@@ -85,7 +85,7 @@ func _draw() -> void:
 		draw_rect(Rect2(290, 142, 380, 292), Paint.INK)
 		draw_rect(Rect2(290, 142, 380, 4), Color("#FFD486"))
 		Paint.middle(self, Vector2(480, 226), "TERM COMPLETE", 34)
-		var message := "All three classroom stamps earned." if _stamp_total == 3 else "All %d classroom stamps earned." % _stamp_total
+		var message := "All %d classroom stamps earned." % _stamp_total
 		Paint.middle(self, Vector2(480, 270), message, 18)
 		Paint.chip(self, Rect2(363, 318, 234, 44), "Return to corridor", 18)
 	elif not options.is_empty():

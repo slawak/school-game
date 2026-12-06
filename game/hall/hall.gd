@@ -8,7 +8,7 @@ const ViewSettings = preload("res://data/view_settings.gd")
 const StageArt = preload("res://art/stage_art.gd")
 const ActorArt = preload("res://art/actor_art.gd")
 
-var feet := Vector2(268, 305)
+var feet := Vector2(200, 284)
 var _rooms: Array[ClassroomData] = []
 var _cleared: Array[bool] = []
 var _walk_target := -1
@@ -31,10 +31,14 @@ func tap_door(point: Vector2) -> void:
 
 
 func nearest_door() -> int:
+	var nearest := -1
+	var closest := 88.0
 	for i in _rooms.size():
-		if feet.distance_to(_rooms[i].door) < 88:
-			return i
-	return -1
+		var distance := feet.distance_to(_rooms[i].door)
+		if distance < closest:
+			nearest = i
+			closest = distance
+	return nearest
 
 
 func return_from(index: int, facing: float) -> void:

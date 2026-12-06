@@ -5,6 +5,7 @@ const ClassroomData = preload("res://data/classroom_data.gd")
 const Projectile = preload("res://classroom/projectile.gd")
 const DARK := Color("#283c42")
 const PALE := Color("#fff0cc")
+const LETTERS := ["A", "Ö", "Z"]
 
 
 static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, kind: Projectile.Kind, t: float) -> void:
@@ -41,7 +42,7 @@ static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, kind: Project
 			if kind == Projectile.Kind.FALL:
 				n.draw_line(pos+Vector2(7,-7),pos+Vector2(7,6),shade,2)
 				n.draw_circle(pos+Vector2(5,6),3,shade)
-	else:
+	elif data.theme == ClassroomData.ProjectileStyle.LITERATURE:
 		n.draw_set_transform(pos,t*2.1,Vector2.ONE)
 		match kind:
 			Projectile.Kind.VOLLEY:
@@ -61,3 +62,45 @@ static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, kind: Project
 					n.draw_circle(Vector2(end_x,0),4,shade)
 					n.draw_circle(Vector2(end_x,0),2,DARK)
 		n.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+	else:
+		var turn := t * 5.0 if kind == Projectile.Kind.GROUND else sin(t * 5.0) * 0.30
+		match data.theme:
+			ClassroomData.ProjectileStyle.SCIENCE:
+				n.draw_set_transform(pos,turn - 0.25,Vector2.ONE)
+				_bone(n)
+			ClassroomData.ProjectileStyle.FRENCH:
+				n.draw_set_transform(pos,sin(turn) * 0.30,Vector2.ONE)
+				_tower(n, shade)
+			ClassroomData.ProjectileStyle.GERMAN:
+				n.draw_set_transform(pos,turn,Vector2.ONE)
+				_letter(n, LETTERS[kind], shade)
+		n.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+
+
+static func _bone(n: CanvasItem) -> void:
+	for color: Color in [DARK, PALE]:
+		var rim := 1.5 if color == DARK else 0.0
+		n.draw_line(Vector2(-7,0),Vector2(7,0),color,4 + rim * 2)
+		for x: int in [-7,7]:
+			for y: int in [-2,2]:
+				n.draw_circle(Vector2(x,y),2.7 + rim,color)
+
+
+static func _tower(n: CanvasItem, tint: Color) -> void:
+	# Flared legs leave the arch open, even at projectile size.
+	var frame := PackedVector2Array([Vector2(-8,8),Vector2(-4,1),Vector2(-1,-6),Vector2(0,-10),Vector2(1,-6),Vector2(4,1),Vector2(8,8)])
+	for color: Color in [DARK, tint]:
+		var width := 4.0 if color == DARK else 2.0
+		n.draw_polyline(frame,color,width)
+		n.draw_line(Vector2(-4,1),Vector2(4,1),color,width)
+		n.draw_line(Vector2(-2,-4),Vector2(2,-4),color,width)
+		n.draw_line(Vector2(-10,8),Vector2(-5,8),color,width)
+		n.draw_line(Vector2(5,8),Vector2(10,8),color,width)
+
+
+static func _letter(n: CanvasItem, glyph: String, tint: Color) -> void:
+	const SIZE := 19
+	var font := ThemeDB.fallback_font
+	var origin := Vector2(-font.get_string_size(glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE).x / 2.0,7)
+	n.draw_string_outline(font,origin,glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE,4,DARK)
+	n.draw_string(font,origin,glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE,tint)

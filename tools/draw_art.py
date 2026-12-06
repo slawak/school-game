@@ -6,6 +6,16 @@ from PIL import Image, ImageFont
 
 from pixel_art import BACKGROUND_SCALE as SCALE, BACKGROUND_SIZE, PixelDraw, save_art
 
+# Asset stem, wall, wainscot, trim, chalkboard, lettering, lesson title.
+CLASSROOMS = (
+    ("math", "#b0bba6", "#648983", "#355b5b", "#345e59", "#d9c590", "GEOMETRY"),
+    ("music", "#c6aa93", "#9b7868", "#715c59", "#465c57", "#f2c997", "RHYTHM STUDIES"),
+    ("literature", "#b8a4ac", "#817084", "#5a5265", "#485857", "#e5c6cd", "THE READING ROOM"),
+    ("science", "#a9c783", "#698b4e", "#415d3d", "#385845", "#d9ecaa", "NaWi · DAS SKELETT"),
+    ("french", "#e1adc4", "#ae7496", "#734968", "#58475d", "#fbd0d9", "BONJOUR, PARIS !"),
+    ("german", "#d59186", "#ad574e", "#743e41", "#573b43", "#f9c4a8", "DAS ALPHABET"),
+)
+
 @lru_cache(maxsize=None)
 def font(size):
     name = "DejaVuSansMono-Bold.ttf"
@@ -33,7 +43,6 @@ def hall():
     for y in range(540):
         line(d,[(0,y),(960,y)],mix("142332","273c48",y/540),1)
     # Floating chalk dust, subdued drafting grid and long cast shadow.
-    rng=random.Random(741)
     for x in range(-1200,1200,52):
         line(d,[(x,0),(x+990,540)],"#243643",1)
         line(d,[(x,0),(x-990,540)],"#243643",1)
@@ -95,8 +104,15 @@ def hall():
         face(low+5,z-8,z+8,92,95,"#849c91")
         face(low+5,z-13,z+14,60,64,"#e1d6b8")
     # Interior doors. Room numbers on enamel plates, subjects printed on transoms.
-    courses=[("MATH","101","#57897f","#d4e5ac"),("MUSIC","102","#ad7350","#ffce8b"),("LITERATURE","103","#816e8e","#e8c6e7")]
-    for cx,(subject,num,accent,highlight) in zip([275,465,655],courses):
+    courses = (
+        ("MATH", "#57897f", "#d4e5ac"), ("MUSIC", "#ad7350", "#ffce8b"),
+        ("LITERATURE", "#816e8e", "#e8c6e7"), ("NaWi", "#638648", "#d9ecaa"),
+        ("FRANZÖSISCH", "#b87799", "#ffd1e1"), ("DEUTSCH", "#ac534c", "#ffc0a2"),
+    )
+    # Door centers match the corridor positions in game/data/*.tres.
+    for i,(subject,accent,highlight) in enumerate(courses):
+        cx = 200 + i * 120
+        num = str(101 + i)
         tile(cx-28,cx+34,0,18,"#838c7f")
         panel(cx-35,cx+38,0,118,"#485951")
         panel(cx-32,cx+34,1,115,"#e0cba6")
@@ -114,43 +130,22 @@ def hall():
         label(cx-int(font(12).getlength(subject)/(2*SCALE)),0,134,subject,12,"#fff2c8")
         panel(cx+40,cx+64,75,92,"#c3ba9a")
         label(cx+42,0,90,num,10,"#48575a")
-    # Tall divided windows cast pools of light across the floor.
-    for cx in [166,369,554,747]:
-        panel(cx-23,cx+25,54,132,"#6f766b")
-        panel(cx-21,cx+22,57,130,"#f1deb2")
-        panel(cx-17,cx+18,62,126,"#819d99")
-        for idx,(bot,top) in enumerate([(65,91),(96,123)]):
-            for x1,x2 in [(cx-15,cx-2),(cx+2,cx+15)]:
-                panel(x1,x2,bot,top,["#ddcc96","#e8dca9"][idx])
-                panel(x1,x1+3,bot,top,"#abc0ae")
-        panel(cx-26,cx+27,52,57,"#ecd5ac")
-        tile(cx-12,cx+26,26,29,"#c9bfa0")
-        tile(cx-9,cx+30,31,45,"#cfcaab")
-        tile(cx-7,cx+32,49,61,"#c9c4a8")
-    # Noticeboard with clipped assignment cards.
-    panel(799,852,49,120,"#4d615d")
-    panel(803,848,54,116,"#bb9872")
-    for x,h in [(807,109),(829,98),(815,85)]:
-        panel(x,x+12,h-21,h,"#e8dbb8")
-        panel(x+3,x+8,h-7,h-5,"#bd7460")
-    for cx in [212,405,593,787]:
-        panel(cx-8,cx+12,131,136,"#78897d")
-        panel(cx-6,cx+10,130,133,"#f4dea0")
-    # Low bench, front edge at right.
-    for x in [746,810]:
-        face(x,81,90,0,21,"#465a59")
-        face(x,103,109,0,20,"#465a59")
-    for z in [83,91,99]:
-        d.polygon([p(736,z,20),p(822,z,20),p(822,z+6,20),p(736,z+6,20)],fill="#986b50")
-        line(d,[p(736,z,21),p(822,z,21)],"#c79969",3)
+    # Narrow wall lights fit between the six doors and color the floor tiles.
+    for cx in [140,260,380,500,620,740,860]:
+        panel(cx-10,cx+11,97,131,"#6f766b")
+        panel(cx-8,cx+9,99,129,"#f1deb2")
+        panel(cx-5,cx+6,103,126,"#ddcc96")
+        panel(cx-1,cx+2,104,126,"#f6e1aa")
+        panel(cx-12,cx+13,96,100,"#ecd5ac")
+        tile(cx-4,cx+15,26,29,"#c9bfa0")
+        tile(cx-7,cx+21,31,45,"#cfcaab")
+        tile(cx-9,cx+24,49,61,"#c9c4a8")
     save_art(im,"hall.png")
 
 def classroom(course):
     rng=random.Random(500+course)
     im,d=background()
-    base=["#b0bba6","#c6aa93","#b8a4ac"][course]
-    rail=["#648983","#9b7868","#817084"][course]
-    deep=["#355b5b","#715c59","#5a5265"][course]
+    name,base,rail,deep,board,tint,title = CLASSROOMS[course]
     paper="#e8dcc0"
     d.rectangle((0,0,960,540),fill=base)
     d.rectangle((0,0,960,55),fill=deep)
@@ -190,15 +185,14 @@ def classroom(course):
     d.rectangle((257,95,702,267),fill=deep)
     d.rectangle((250,87,696,260),fill="#9a816a")
     d.rectangle((255,92,691,253),fill="#dac5a0")
-    board=["#345e59","#465c57","#485857"][course]
     d.rectangle((260,97,687,247),fill=board)
     for _ in range(110):
         x,y=rng.randint(262,680),rng.randint(99,243)
         line(d,[(x,y),(x+rng.randint(1,7),y)],mix(board,"a8b49b",.12),1)
-    chalk="#d5ddc2"; tint=["#d9c590","#f2c997","#e5c6cd"][course]
+    chalk="#d5ddc2"
     def tx(x,y,txt,size,col=chalk):
         d.text((x,y),txt,font=font(size),fill=col)
-    tx(286,111,["GEOMETRY","RHYTHM STUDIES","THE READING ROOM"][course],17,tint)
+    tx(286,111,title,17,tint)
     line(d,[(286,137),(475,137)],tint,2)
     if course==0:
         tx(289,158,"a² + b² = c²",23)
@@ -212,11 +206,36 @@ def classroom(course):
             x=318+i*38;y=193+int(math.sin(i)*17)
             d.ellipse((x-8,y-4,x+7,y+4),fill=chalk)
             line(d,[(x+6,y),(x+6,y-29),(x+15,y-24)],chalk,3)
-    else:
+    elif course==2:
         tx(292,157,"CHAPTER III",20)
         tx(292,193,"The curious traveller",14)
         line(d,[(516,174),(555,160),(589,175),(627,160),(649,169),(649,212),(589,223),(519,210),(516,174)],chalk,3)
         line(d,[(589,176),(589,220)],chalk)
+    elif course==3:
+        for i,part in enumerate(("01  Schädel", "02  Rippen", "03  Oberschenkel")):
+            tx(292,154+i*26,part,16)
+        d.ellipse((570,113,595,141),outline=chalk,width=2)
+        d.ellipse((575,124,579,128),fill=chalk)
+        d.ellipse((586,124,590,128),fill=chalk)
+        line(d,[(583,142),(583,199)],chalk,3)
+        line(d,[(548,185),(557,151),(608,151),(618,185)],chalk,2)
+        for y in range(153,177,7):
+            line(d,[(568,y),(573,y+4),(594,y+4),(599,y)],chalk,2)
+        line(d,[(566,185),(573,194),(594,194),(600,185)],chalk,3)
+        line(d,[(577,194),(572,217),(567,235)],chalk,3)
+        line(d,[(589,194),(594,217),(599,235)],chalk,3)
+    elif course==4:
+        tx(292,153,"La tour Eiffel",19)
+        tx(292,183,"Bienvenue à Paris !",14)
+        for i,c in enumerate(("#8aa7cd","#f4ebde","#d98686")):
+            d.rectangle((305+i*13,211,317+i*13,233),fill=c)
+        tower(d,592,230,4,tint)
+    else:
+        tx(292,148,"A B C D E F G",25,tint)
+        tx(292,182,"H I J K L M N",19)
+        tx(292,213,"O P Q R S T U V W X Y Z",14)
+        for i,letter in enumerate(("Ä","Ö","Ü","ß")):
+            tx(550+i%2*52,146+i//2*43,letter,27,tint)
     d.rectangle((244,253,703,260),fill="#a78b6e")
     d.rectangle((280,249,303,253),fill="#e1dec7")
     d.rectangle((617,244,639,253),fill="#887d68")
@@ -275,7 +294,7 @@ def classroom(course):
             for y in (309,313,317):line(d,[(x,y),(x+10,y-2)],"#b6ab8f",1)
         d.rectangle((430,358,489,366),fill="#73594d")
         for x in (435,479):d.rectangle((x,366,x+4,384),fill="#5d514b")
-    else:
+    elif course==2:
         # Low bookcases hold several dozen different leather and cloth volumes.
         d.rectangle((339,285,586,383),fill="#534a4e")
         for y in (292,337):
@@ -289,9 +308,42 @@ def classroom(course):
                 x+=w+2
         for y in (283,329,376):
             d.rectangle((335,y,591,y+5),fill="#a2846c")
-    save_art(im,["math.png","music.png","literature.png"][course])
+    else:
+        # Display counter for each new subject.
+        d.rectangle((352,331,590,381),fill=deep)
+        d.rectangle((359,340,583,370),fill=rail)
+        d.rectangle((347,326,595,334),fill="#b18a6c")
+        d.rectangle((347,325,595,327),fill="#d6b590")
+        if course==3:
+            for x,w,c in [(407,27,"#88ad5e"),(452,36,"#c6ab65"),(520,20,"#7faaa0")]:
+                d.polygon([(x,323),(x+w*0.36,294),(x+w*0.36,281),
+                           (x+w*0.64,281),(x+w*0.64,294),(x+w,323)],fill="#d0dfb6")
+                d.polygon([(x+5,319),(x+w*0.26,306),(x+w*0.74,306),(x+w-5,319)],fill=c)
+                d.rectangle((x+w*0.32,278,x+w*0.68,282),fill="#adc4aa")
+        elif course==4:
+            d.rectangle((435,319,506,325),fill="#745264")
+            tower(d,470,318,2,"#ad8a9b")
+            for x in (375,526):
+                d.rectangle((x,300,x+35,321),fill="#eadbc4",outline=deep,width=2)
+                d.rectangle((x+5,305,x+30,316),fill="#ce9bab")
+        else:
+            for i,letter in enumerate(("A","B","C")):
+                x = 394 + i*55
+                d.rectangle((x,291,x+38,324),fill="#e2bd9a",outline=deep,width=2)
+                tx(x+12,292,letter,22,deep)
+    save_art(im,name+".png")
+
+
+def tower(d,x,y,scale,color):
+    def stroke(points):
+        line(d,[(x+dx*scale,y+dy*scale) for dx,dy in points],color,scale)
+
+    stroke([(-8,0),(-4,-7),(-1,-18),(0,-23),(1,-18),(4,-7),(8,0)])
+    stroke([(-4,-7),(4,-7)])
+    stroke([(-2,-14),(2,-14)])
+    stroke([(-8,0),(-4,-3),(0,-4),(4,-3),(8,0)])
 
 if __name__=="__main__":
     hall()
-    for subject in range(3):
+    for subject in range(len(CLASSROOMS)):
         classroom(subject)

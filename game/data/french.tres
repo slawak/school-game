@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/french.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/french_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/french.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+stamp_key = "French"
+subject = "Französisch"
+teacher_name = "Madame Rose"
+door = Vector2(680, 330)
+accent = Color(1, 0.66, 0.80, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+platforms = Array[Rect2]([Rect2(0, 416, 340, 144), Rect2(401, 405, 184, 155), Rect2(659, 367, 205, 193), Rect2(941, 386, 202, 174), Rect2(1214, 416, 846, 144)])
+theme = 4
+attack_names = PackedStringArray("Eiffelturmwurf", "Türmchenregen", "Flitzende Türmchen")
+attack_interval = 2.35
+volley_spread = 0.21
+volley_speed = 184.0
+fall_spacing = 75.0
+fall_drift = 12.0
+fall_speed = 220.0
+ground_speed = 216.0

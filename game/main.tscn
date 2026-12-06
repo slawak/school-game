@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
 [ext_resource type="Script" path="res://hall/hall.gd" id="2"]
@@ -11,11 +11,14 @@
 [ext_resource type="Resource" path="res://data/math.tres" id="9"]
 [ext_resource type="Resource" path="res://data/music.tres" id="10"]
 [ext_resource type="Resource" path="res://data/literature.tres" id="11"]
+[ext_resource type="Resource" path="res://data/science.tres" id="12"]
+[ext_resource type="Resource" path="res://data/french.tres" id="13"]
+[ext_resource type="Resource" path="res://data/german.tres" id="14"]
 
 [node name="AfterClass" type="Node2D"]
 texture_filter = 1
 script = ExtResource("1")
-rooms = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+rooms = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 
 [node name="Corridor" type="Node2D" parent="."]
 script = ExtResource("2")

@@ -1,0 +1,58 @@
+# Technik
+
+## T-01 Laufzeit und Szenen
+
+- Ein Godot-4.7-Projekt in GDScript mit gemeinsamem Spielcode für Desktop und Browser. Die CI installiert Godot 4.7.2. Das Projekt verwendet den GL-Compatibility-Renderer, eine logische Ansichtsgröße von 960 × 540 bei beibehaltenem Seitenverhältnis und 60 Physik-Ticks pro Sekunde.
+- [main.tscn](../game/main.tscn) ist die Startszene. Sie enthält Flur, eine wiederverwendete Klassenzimmerszene, Eingaberouter, HUD, Pausenmenü und Sound. [main.gd](../game/main.gd) koordiniert `CORRIDOR`, `CLASSROOM` und `COMPLETE`. Pause ist ein separater Zustand für Eingabe und Aktualisierung.
+- Der Export `rooms` in der Hauptszene ist die geordnete Liste der Raumressourcen. Das Schema [classroom_data.gd](../game/data/classroom_data.gd) verknüpft Tür, Stempelschlüssel, Fach, Lehrkraft, Medien, Plattformen, Start- und Arenapositionen und Angriffsparameter.
+- Die Klassenzimmerszene baut statische Rechteckkollisionen aus den Raumdaten. Die Spielfigur ist ein `CharacterBody2D`. Lehrkraft und Projektile halten ihren Zustand als GDScript-Objekte, Treffer werden in der Klassenzimmerlogik geprüft. Die separate Ansicht zeichnet die Szene mit horizontalem Kameraoffset und Parallax-Hintergrund.
+
+| Bereich | Einstieg im Code |
+| --- | --- |
+| Raum betreten, Fortschritt, Flur und Abschluss | [main.gd](../game/main.gd), [hall.gd](../game/hall/hall.gd) |
+| Plattformkollision, Kamera, Checkpoints, Kampfabwicklung | [classroom.gd](../game/classroom/classroom.gd), [classroom.tscn](../game/classroom/classroom.tscn) |
+| Bewegung, Gegnerverhalten und Projektile | [student.gd](../game/classroom/student.gd), [teacher.gd](../game/classroom/teacher.gd), [projectile.gd](../game/classroom/projectile.gd) |
+| Tastatur, Gamepad, Touch und sofortige Browsergesten | [project.godot](../game/project.godot), [input_router.gd](../game/input/input_router.gd), [game_input.gd](../game/input/game_input.gd) |
+| Weltansicht, HUD, Menüs und Ton | [classroom_view.gd](../game/classroom/classroom_view.gd), [art](../game/art/), [ui](../game/ui/), [sound.gd](../game/audio/sound.gd) |
+
+Das Spiel nutzt PNG-Hintergründe in 1920 × 1080 und Spritesheets mit drei 128 × 160 großen Einzelbildern. Musik und Effekte sind Ogg Vorbis. Die Musik läuft in Schleife, die zehn kurzen Effekte nicht.
+
+## T-02 Speicherung und Startoptionen
+
+Das Spiel benötigt keine Konten und keine serverseitige Spiellogik. [preferences.gd](../game/data/preferences.gd) speichert die folgenden Werte lokal in einer Godot-`ConfigFile` unter `user://after_class.cfg`.
+
+| Abschnitt | Schlüssel | Standard ohne Speicherwert |
+| --- | --- | --- |
+| `stamps` | Der unveränderte `stamp_key` je Fach | Kein Stempel |
+| `audio` | `enabled` | An |
+| `input` | `touch_overlay` | Aktiviert, Overlay erst nach der ersten Berührung sichtbar |
+
+Der sichtbare Fachname kann sich ändern, ohne den Stempel zu verlieren. Eine Änderung am `stamp_key` erfordert dagegen eine Entscheidung über bestehende Speicherstände. Checkpoints, Kampfzustand und Vollbildstatus werden nicht gespeichert.
+
+Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `--sound` oder `--no-sound` und `--touch-controls` oder `--no-touch-controls` setzen. Sie überschreiben beim Start nur den Wert für diese Sitzung und lassen die gespeicherten Werte unverändert. Bei gegensätzlichen Optionen gewinnt die letzte. Explizites `--touch-controls` zeigt das Overlay sofort.
+
+## T-03 Lokaler Start, Builds und Veröffentlichung
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `make run`, `make editor` | Projekt starten bzw. im Godot-Editor öffnen |
+| `make run-desktop` | Paket für die lokale Plattform bei Bedarf bauen und aus einem temporären Verzeichnis starten |
+| `make web`, `make serve-web` | Browserexport nach `build/godot/` bzw. lokale Vorschau |
+| `make site`, `make serve-site` | Website mit Spiel und Quell-ZIP in `build/pages/` vorbereiten bzw. lokal anzeigen |
+| `make desktop` | Release-ZIPs für Linux/Steam Deck (x86-64), Windows (x86-64) und macOS (Intel/Apple Silicon) |
+| `make assets` | Die [Spielmedien](raeume.md#r-05-raumgrafik-und-musik) mit Python, Pillow und FFmpeg aus den Generatoren neu erzeugen. |
+
+[run-godot.sh](../tools/run-godot.sh) nutzt eine explizite Binärdatei per `GODOT`/`GODOT_BIN`, eine lokale Godot-Installation oder das Steam-Deck-Flatpak. Exporte brauchen zur Engine-Version passende Templates. Der [Web-Export](../game/export_presets.cfg) ist ohne Threads konfiguriert und braucht einen Browser mit WebAssembly und WebGL 2.
+
+Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Die geprüfte Site wird von `master` auf GitHub Pages veröffentlicht. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
+
+## T-04 Tests
+
+- `make test` startet einen Headless-Durchlauf. Der Testtreiber geht die konfigurierte Raumliste durch und wechselt von Raum zu Raum zwischen Tastatur, Touch und Gamepad.
+- `make test-matrix` startet je Eingabemethode einen Durchlauf durch alle konfigurierten Räume. Bei sechs Räumen ergibt das 18 Kombinationen. Der Treiber sendet normale Eingaben und prüft unter anderem Medien, Pause, Touch-Sichtbarkeit, Bewegung beim Springen, mindestens zwei Angriffsarten und verdiente Stempel. Spielerspeicher werden im QA-Modus nicht gelesen oder geschrieben.
+- `make test-pages` prüft die aufgebaute Site per HTTP unter `/school-game/`, einschließlich WebAssembly-Laufzeit, Spielpaket und Quell-ZIP.
+- Für Änderungen an Bedienung, Ton oder Darstellung ergänzt ein manueller Test im Desktop- oder Browser-Build die Headless-Prüfungen. Für Touch und Gamepad gehört dazu ein Lauf mit dem betreffenden Eingabegerät.
+
+Für die erste Spec-Fassung wurde der Sechs-Räume-Stand mit Godot 4.7.2 headless geprüft. Alle 18 Kombinationen aus Raum und Eingabemethode bestanden `make test-matrix`.
+
+Testquellen sind [playthrough.gd](../game/qa/playthrough.gd), [run-godot-test.sh](../tests/run-godot-test.sh) und [test-pages.py](../tests/test-pages.py).

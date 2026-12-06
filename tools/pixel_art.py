@@ -35,8 +35,8 @@ class PixelDraw:
     def rectangle(self, box, *, fill=None, outline=None, width=1):
         self.draw.rectangle(self.bounds(box), fill=fill, outline=outline, width=round(width * self.scale))
 
-    def ellipse(self, box, *, fill):
-        self.draw.ellipse(self.bounds(box), fill=fill)
+    def ellipse(self, box, *, fill=None, outline=None, width=1):
+        self.draw.ellipse(self.bounds(box), fill=fill, outline=outline, width=round(width * self.scale))
 
     def text(self, point, text, *, font, fill):
         self.draw.text(self.point(point), text, font=font, fill=fill)

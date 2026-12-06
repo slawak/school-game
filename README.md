@@ -1,6 +1,6 @@
 # After Class
 
-A student has three classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw paper planes to earn a class stamp. All three rooms are open from the start. Revisit them in any order.
+A student has six classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw paper planes to earn a class stamp. All six rooms are open from the start. Revisit them in any order.
 
 ## Play
 
@@ -39,8 +39,8 @@ For a quick two-thumb test, hold Right with one thumb, press Jump with the other
 
 1. **Corridor.** Move beside a named door and enter. The view switches from an isometric walk to a side-scrolling platformer.
 2. **Classroom.** Short and long jumps clear different distances. Cross gaps and reach a checkpoint before challenging the teacher.
-3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw paper planes. Math uses equations, music uses notes and beats, and literature uses books and falling pages.
-4. **Report card.** Winning records that subject's stamp. Return to the corridor for another subject. Three different stamps finish the school day.
+3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw paper planes. Math uses equations, Music uses notes and beats, and Literature uses books and falling pages. In NaWi (science), watch out for bones. In Französisch (French), dodge miniature Eiffel Towers. In Deutsch (German), look out for flying letters.
+4. **Report card.** Winning records that subject's stamp. Return to the corridor for another subject. Six different stamps finish the school day.
 
 ## Run or modify the source
 
@@ -125,7 +125,7 @@ make serve-site  # Build and preview the staged site
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all nine classroom and input combinations, plus an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 18 classroom and input combinations, plus an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
@@ -138,7 +138,7 @@ git push origin v0.1.1
 
 ## Tests
 
-- `make test` clears Math with keyboard input, Music with multitouch, and Literature with a gamepad.
+- `make test` clears all six classrooms, rotating between keyboard, multitouch, and gamepad input.
 - `make test-matrix` clears every classroom with each of the three input methods.
 - `make test-pages` serves the staged site under `/school-game/` and checks the WebAssembly runtime, Godot game pack, and source download.
 

@@ -2,7 +2,7 @@ class_name AfterClassClassroomData
 extends Resource
 ## One corridor door, platform layout, and teacher encounter.
 
-enum ProjectileStyle { MATH, MUSIC, LITERATURE }
+enum ProjectileStyle { MATH, MUSIC, LITERATURE, SCIENCE, FRENCH, GERMAN }
 
 @export var stamp_key: String
 @export var subject: String

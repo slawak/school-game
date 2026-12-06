@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/german.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/german_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/german.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+stamp_key = "German"
+subject = "Deutsch"
+teacher_name = "Herr Feder"
+door = Vector2(800, 360)
+accent = Color(1, 0.47, 0.42, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+platforms = Array[Rect2]([Rect2(0, 416, 325, 144), Rect2(402, 393, 173, 167), Rect2(649, 356, 216, 204), Rect2(935, 402, 207, 158), Rect2(1220, 416, 840, 144)])
+theme = 5
+attack_names = PackedStringArray("Buchstabenwurf", "Umlautregen", "Rollende Buchstaben")
+attack_interval = 2.3
+volley_spread = 0.19
+volley_speed = 206.0
+fall_spacing = 72.0
+fall_drift = 15.0
+fall_speed = 227.0
+ground_speed = 222.0
+ground_bounce = 9.0

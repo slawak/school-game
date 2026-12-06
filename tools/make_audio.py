@@ -97,7 +97,7 @@ class Mix:
         print(f"{name:12s} {self.frames / RATE:5.2f}s {native.stat().st_size:7,d} bytes", flush=True)
 
 
-# Four eight-bar melodies, arranged for just a lead, arpeggio, bass and noise.
+# Eight-bar melodies, arranged for just a lead, arpeggio, bass and noise.
 # Entries in each bar are eighth notes, with a value of 0 for a rest.
 SCORES = {
     "hall": (108, ("C", "Am", "F", "G"), (
@@ -124,6 +124,24 @@ SCORES = {
         (69, 72, 76, 0, 81, 79, 76, 74), (71, 74, 79, 0, 74, 71, 67, 0),
         (69, 72, 77, 76, 72, 69, 65, 0), (68, 71, 76, 77, 76, 71, 68, 0),
     )),
+    "science": (132, ("Gm", "Bb", "Dm", "F"), (
+        (67, 74, 0, 79, 82, 79, 74, 70), (70, 77, 82, 0, 84, 82, 77, 74),
+        (74, 77, 81, 77, 0, 81, 84, 86), (84, 81, 77, 81, 72, 0, 77, 0),
+        (79, 82, 86, 0, 84, 82, 79, 74), (77, 0, 82, 84, 86, 84, 82, 77),
+        (81, 77, 74, 81, 77, 74, 69, 0), (72, 77, 81, 79, 77, 72, 69, 0),
+    )),
+    "french": (116, ("F", "Am", "Bb", "C"), (
+        (69, 72, 77, 0, 76, 77, 81, 0), (79, 76, 0, 72, 76, 0, 81, 79),
+        (77, 74, 70, 0, 74, 77, 82, 0), (79, 76, 72, 0, 74, 76, 79, 0),
+        (81, 84, 0, 81, 77, 76, 77, 0), (76, 79, 81, 0, 84, 81, 76, 0),
+        (82, 81, 77, 74, 77, 74, 70, 0), (76, 77, 79, 0, 76, 72, 67, 0),
+    )),
+    "german": (138, ("C", "F", "G", "Am"), (
+        (72, 72, 76, 79, 0, 76, 79, 84), (81, 81, 77, 72, 0, 77, 81, 84),
+        (83, 79, 74, 74, 79, 0, 83, 86), (84, 81, 76, 0, 72, 76, 81, 0),
+        (79, 76, 72, 76, 79, 81, 84, 0), (77, 81, 84, 81, 77, 0, 81, 77),
+        (79, 83, 86, 83, 79, 74, 71, 0), (72, 76, 81, 76, 72, 0, 69, 0),
+    )),
 }
 CHORDS = {
     "C": (48, 52, 55), "Am": (45, 48, 52), "F": (41, 45, 48), "G": (43, 47, 50),
@@ -135,8 +153,8 @@ CHORDS = {
 def score(name, bpm, progression, melody):
     beat = 60 / bpm
     eighth = beat / 2
-    swing = .11 if name == "music" else 0
-    relaxed = name in {"hall", "literature"}
+    swing = .11 if name in {"music", "french"} else 0
+    relaxed = name in {"hall", "literature", "french"}
     mix = Mix(beat * 32, bpm)
     for bar, notes in enumerate(melody):
         chord = CHORDS[progression[bar % len(progression)]]
@@ -144,7 +162,7 @@ def score(name, bpm, progression, melody):
             time = bar * 4 * beat + (step + (swing if step % 2 else 0)) * eighth
             if note:
                 ring = 1.65 if step == 7 or not notes[step + 1] else .78
-                mix.note(time, eighth * ring, note, .19, shape="triangle" if name == "literature" else "pulse", pan=-.17, decay=.26)
+                mix.note(time, eighth * ring, note, .19, shape="triangle" if name in {"literature", "french"} else "pulse", pan=-.17, decay=.26)
                 mix.note(time + eighth * .70, eighth * .52, note, .033, pan=.44, decay=.6)
             if not relaxed or step % 2 == 1:
                 interval = (0, 2, 1, 2, 0, 1, 2, 1)[step]

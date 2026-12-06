@@ -41,7 +41,9 @@ def smoke_test(base):
     with ZipFile(BytesIO(source)) as archive:
         assert archive.testzip() is None, "Corrupt source archive"
         assert not any(name.startswith("after-class/dist/play/") for name in archive.namelist())
-        for member in ("Makefile", "README.md", "game/project.godot", "game/classroom/classroom.tscn", "game/data/math.tres"):
+        for member in ("Makefile", "README.md", "game/project.godot", "game/classroom/classroom.tscn",
+                       "game/data/math.tres", "game/data/science.tres", "game/data/french.tres",
+                       "game/data/german.tres"):
             assert f"after-class/{member}" in archive.namelist(), f"Missing source file: {member}"
 
 

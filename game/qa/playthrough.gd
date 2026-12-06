@@ -87,7 +87,10 @@ func clear_class(index: int) -> bool:
 				failure = "Expected two teacher attack patterns, saw " + str(seen_patterns)
 				return false
 			var expected := Game.Phase.COMPLETE if index == game.rooms.size() - 1 else Game.Phase.CORRIDOR
-			return game.cleared[index] and game.phase == expected
+			if not game.cleared[index] or game.phase != expected:
+				failure = "Missing stamp or wrong phase after " + game.rooms[index].subject
+				return false
+			return true
 		var actions: Array[StringName] = []
 		if game.classroom.arena:
 			arena_ticks += 1
@@ -258,7 +261,7 @@ func _run() -> void:
 			get_tree().quit(1)
 			return
 		await drive([], 2)
-		print("PASS %s classroom %d at physics tick %d" % [profile,index+1,ticks])
+		print("PASS %s classroom %s at physics tick %d" % [profile,game.rooms[index].subject,ticks])
 	print("PASS all")
 	if OS.has_feature("web"):
 		get_tree().quit(0)
