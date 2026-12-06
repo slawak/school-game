@@ -4,11 +4,14 @@ A student has three classrooms left before the last bell. Walk the illustrated i
 
 ## Play
 
-**[Open After Class](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/)** selects Godot on WebGL 2 devices and the lightweight arcade elsewhere. The URL is public.
+**[Open After Class on GitHub Pages](https://slawak.github.io/school-game/)** selects Godot on WebGL 2 devices and the lightweight arcade elsewhere.
 
-- **[Browser arcade](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/play/)** — a small, dependency-free Canvas 2D edition with touch buttons visible on desktop and mobile.
-- **[Godot edition](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/godot/)** — the GDScript project running in the Godot WebAssembly runtime. The hosted shell downloads the runtime from the Godot demo project's GitHub Pages site and the school game pack from this site. A standard editor export can host both on your own domain.
-- **[Reusable source](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. Godot retains its own license.
+- **[Browser arcade](https://slawak.github.io/school-game/play/)** — a small, dependency-free Canvas 2D edition with touch buttons visible on desktop and mobile.
+- **[Godot edition](https://slawak.github.io/school-game/godot/)** — a self-contained export that serves its own WebAssembly runtime and game pack.
+- **[Reusable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. The distribution includes Godot's license and third-party notices.
+- **[GitHub releases](https://github.com/slawak/school-game/releases)** — download a versioned Web build or editable source ZIP.
+
+The [original hosted edition](https://after-class-arcade-campus.tidyrowan64.chatgpt.site/) is also available.
 
 Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
 
@@ -80,6 +83,19 @@ make serve-site     # Build and preview dist/ at http://127.0.0.1:8000/
 ```
 
 The hosted Godot launcher in `dist/godot/` downloads the engine from the Godot demo site. Use `make web` for an export that serves its own engine. Publish `dist/` on an HTTPS static host to keep the edition picker, lightweight arcade, and source download together.
+
+## GitHub Pages and releases
+
+The [publish workflow](.github/workflows/publish.yml) runs the full Canvas test matrix, the headless Godot playthrough, and an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+
+To reproduce the CI build locally with the Web build requirements above, run `make test release-assets`. The site is staged in `build/pages/`, and both ZIPs are in `build/release/`. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
+
+To publish a release, tag a tested commit on `master` with a new `vMAJOR.MINOR.PATCH` version and push the tag. The workflow publishes `after-class-web.zip` and `after-class-source.zip` only after the checks pass. The release does not depend on Pages being enabled.
+
+```sh
+git tag -a v0.1.1 -m "After Class v0.1.1"
+git push origin v0.1.1
+```
 
 ## The agent's test loop
 
