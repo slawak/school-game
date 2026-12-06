@@ -37,6 +37,7 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 | --- | --- |
 | `make run`, `make editor` | Projekt starten bzw. im Godot-Editor öffnen |
 | `make run-desktop` | Paket für die lokale Plattform bei Bedarf bauen und aus einem temporären Verzeichnis starten |
+| `make steam-add`, `make steam-remove` | Das native Paket auf Steam Deck oder Windows als Steam-fremdes Spiel hinzufügen bzw. nur die Verknüpfung entfernen |
 | `make web`, `make serve-web` | Browserexport nach `build/godot/` bzw. lokale Vorschau |
 | `make site`, `make serve-site` | Website mit Spiel und Quell-ZIP in `build/pages/` vorbereiten bzw. lokal anzeigen |
 | `make desktop` | Release-ZIPs für Linux/Steam Deck (x86-64), Windows (x86-64) und macOS (Intel/Apple Silicon) |
@@ -44,13 +45,19 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 
 [run-godot.sh](../tools/run-godot.sh) nutzt eine explizite Binärdatei per `GODOT`/`GODOT_BIN`, eine lokale Godot-Installation oder das Steam-Deck-Flatpak. Exporte brauchen zur Engine-Version passende Templates. Der [Web-Export](../game/export_presets.cfg) ist ohne Threads konfiguriert und braucht einen Browser mit WebAssembly und WebGL 2.
 
+Steam muss beim Hinzufügen und Entfernen geschlossen sein. Die Verknüpfung zeigt auf das unter `build/steam/` entpackte Paket und startet es mit `-- --fullscreen --sound`. Wiederholtes Hinzufügen aktualisiert den Build ohne doppelten Eintrag. Entfernen lässt Paket und Spielstände unverändert.
+
 Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Die geprüfte Site wird von `master` auf GitHub Pages veröffentlicht. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
+
+Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der Web-Export erzeugt daraus das Favicon und das Apple-Touch-Icon für die Spielseite und die vorgeschaltete Website. Windows und macOS übernehmen es als App-Icon. Unter Linux dient es als Fenstericon und liegt zusätzlich als `after-class.png` im ZIP für Steam- oder Desktop-Verknüpfungen.
 
 ## T-04 Tests
 
 - `make test` startet einen Headless-Durchlauf. Der Testtreiber geht die konfigurierte Raumliste durch und wechselt von Raum zu Raum zwischen Tastatur, Touch und Gamepad.
 - `make test-matrix` startet je Eingabemethode einen Durchlauf durch alle konfigurierten Räume. Bei sechs Räumen ergibt das 18 Kombinationen. Der Treiber sendet normale Eingaben und prüft unter anderem Medien, Pause, Touch-Sichtbarkeit, Bewegung beim Springen, mindestens zwei Angriffsarten und verdiente Stempel. Spielerspeicher werden im QA-Modus nicht gelesen oder geschrieben.
 - `make test-pages` prüft die aufgebaute Site per HTTP unter `/school-game/`, einschließlich WebAssembly-Laufzeit, Spielpaket und Quell-ZIP.
+- `make test-web-audio` startet denselben Web-Export mit Playwright in Chromium. Der Test zählt die Wiedergabestarts der Flurmusik nach einer ersten Geste und prüft, dass sie nicht ohne Zustandswechsel neu startet. Er prüft auch Pause, Fortsetzen und Ton aus/an.
+- `make test-steam` prüft das Entpacken sowie das Hinzufügen, Aktualisieren und Entfernen von Verknüpfungen mit einem temporären Steam-Profil.
 - Für Änderungen an Bedienung, Ton oder Darstellung ergänzt ein manueller Test im Desktop- oder Browser-Build die Headless-Prüfungen. Für Touch und Gamepad gehört dazu ein Lauf mit dem betreffenden Eingabegerät.
 
 Für die erste Spec-Fassung wurde der Sechs-Räume-Stand mit Godot 4.7.2 headless geprüft. Alle 18 Kombinationen aus Raum und Eingabemethode bestanden `make test-matrix`.

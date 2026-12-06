@@ -1,15 +1,14 @@
 """Smoke-test the staged site as a project site, not at a domain root."""
 
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 from pathlib import Path
+from struct import unpack
 import sys
-from tempfile import TemporaryDirectory
-from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import urlopen
 from zipfile import ZipFile
+
+from pages_server import serve_pages
 
 
 def get(url):
@@ -24,6 +23,13 @@ def smoke_test(base):
 
     _, godot = get(base + "godot/")
     assert b'<canvas id="canvas">' in godot and b'src="index.js"' in godot
+    for asset, rel in (("index.icon.png", "icon"), ("index.apple-touch-icon.png", "apple-touch-icon")):
+        assert f'rel="{rel}"'.encode() in landing and f'href="./godot/{asset}"'.encode() in landing
+        assert f'rel="{rel}"'.encode() in godot and f'href="{asset}"'.encode() in godot
+        mime, icon = get(base + "godot/" + asset)
+        assert mime == "image/png" and icon.startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid icon: {asset}"
+        if rel == "apple-touch-icon":
+            assert unpack(">II", icon[16:24]) == (180, 180), "Wrong Apple touch icon dimensions"
     mime, wasm = get(base + "godot/index.wasm")
     assert mime == "application/wasm" and wasm.startswith(b"\x00asm"), "No valid WebAssembly served"
     assert get(base + "godot/index.pck")[1].startswith(b"GDPC"), "No Godot game pack served"
@@ -42,24 +48,15 @@ def smoke_test(base):
         assert archive.testzip() is None, "Corrupt source archive"
         assert not any(name.startswith("after-class/dist/play/") for name in archive.namelist())
         for member in ("Makefile", "README.md", "game/project.godot", "game/classroom/classroom.tscn",
+                       "game/art/icon.png", "tools/draw_icon.py",
                        "game/data/math.tres", "game/data/science.tres", "game/data/french.tres",
                        "game/data/german.tres"):
             assert f"after-class/{member}" in archive.namelist(), f"Missing source file: {member}"
 
 
 def main(site):
-    assert site.is_dir(), f"Missing staged site: {site}"
-    with TemporaryDirectory() as root:
-        (Path(root) / "school-game").symlink_to(site.resolve(), target_is_directory=True)
-        handler = partial(SimpleHTTPRequestHandler, directory=root)
-        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-            worker = Thread(target=server.serve_forever, daemon=True)
-            worker.start()
-            try:
-                smoke_test(f"http://127.0.0.1:{server.server_port}/school-game/")
-            finally:
-                server.shutdown()
-                worker.join()
+    with serve_pages(site) as base:
+        smoke_test(base)
     print("PASS Pages smoke test under /school-game/ (Godot and source archive)")
 
 

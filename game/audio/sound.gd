@@ -35,6 +35,7 @@ func _ready() -> void:
 
 
 func sync(enabled: bool, wanted: AudioStream, quiet: bool) -> void:
+	var quiet_changed := quiet != _quiet
 	if (not enabled or quiet) and (_enabled and not _quiet):
 		for voice in _voices:
 			voice.stop()
@@ -44,9 +45,16 @@ func sync(enabled: bool, wanted: AudioStream, quiet: bool) -> void:
 	if next_track != _music.stream:
 		_music.stop()
 		_music.stream = next_track
-		if next_track != null:
+		if next_track != null and not quiet:
 			_music.play()
-	_music.stream_paused = quiet
+	elif next_track != null and quiet_changed:
+		# Godot 4.7.2's Web sample driver restarts music on every unpause call.
+		if quiet:
+			_music.stream_paused = true
+		elif _music.has_stream_playback():
+			_music.stream_paused = false
+		else:
+			_music.play()
 
 
 func play_cue(cue: Cue) -> void:

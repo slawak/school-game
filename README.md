@@ -52,6 +52,7 @@ Run the commands from the project root in a terminal. On Steam Deck, use **Konso
 | --- | --- |
 | `make run`, `make editor` | The **Godot 4.7 editor**. No export templates needed. |
 | `make run-desktop` | `unzip`. If the local release ZIP needs building, also install the **Godot 4.7 editor**, its matching template for your OS, and **Python 3**. |
+| `make steam-add`, `make steam-remove` | **Steam** and **Python 3**. Adding also needs the Godot editor and matching local export template if the ZIP needs building. On Windows, use an **MSYS2** shell with native Windows Python and Godot on PATH. |
 | `make desktop` | The **Godot 4.7 editor**, matching **Linux x86-64, Windows x86-64, and macOS export templates**, and **Python 3**. CI uses Godot 4.7.2. |
 | `make web` | The **Godot 4.7 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
 | `make serve-web` | The Web build requirements, **Python 3** for the local server, and a **WebGL 2** browser to play. |
@@ -82,15 +83,34 @@ Choose `--fullscreen` or `--windowed`, `--sound` or `--no-sound`, and `--touch-c
 
 `make run-desktop` uses the ZIP in `build/release/`. If it is missing or out of date, Make exports only the package for your OS. It extracts the ZIP to a temporary directory, runs the bundled executable, then cleans up when the game exits.
 
+### Add to Steam on Deck or Windows
+
+Sign in to Steam once, then quit it completely using **Steam → Exit**. On the Deck, run the commands from **Konsole in Desktop Mode**. On Windows, use **MSYS2** and add `PYTHON=python` to the commands if your native Windows Python is named `python` rather than `python3`.
+
+```sh
+make steam-add      # Add or update After Class in the Steam library
+make steam-remove   # Remove only this checkout's shortcut
+```
+
+Reopen Steam or return to Gaming Mode on the Deck. **After Class** appears under non-Steam games and starts in borderless fullscreen with sound enabled, even if your saved sound preference is off. On the Deck it uses the native Linux build, so leave forced Proton compatibility off.
+
+`make steam-add` builds only the package for the current OS if needed and extracts it to a fixed location under `build/steam/`. Rerun it after game changes to refresh that build without adding another shortcut. The shortcut points to an absolute path, so remove it before moving the checkout. Removing it leaves the extracted build and your saves in place.
+
+If Steam is installed in a custom location, set `STEAM_ROOT` to the directory containing `userdata`. If there are multiple profiles, the command lists their numeric folder IDs. Run it again with `STEAM_USER_ID=<id>` to pick one. When the shortcuts file changes, its previous contents are saved alongside it as `shortcuts.vdf.after-class.bak`.
+
 ### Build the native downloads
 
 Install matching desktop templates in **Editor → Manage Export Templates**, then run `make desktop` to write three release ZIPs under `build/release/`. You can also use **Project → Export → Export Project** with the **Linux**, **Windows Desktop**, or **macOS** preset and select a release export. The downloads include the Godot runtime. Extract the entire ZIP and run the executable or `.app`.
 
+The Web templates alone cannot build the desktop packages. If Godot reports a missing template, install the desktop templates in the same editor that Make uses. On the Deck, the Flatpak and a native Godot install look in different template folders. A failed export leaves any previous release ZIP in place.
+
 The macOS build supports Intel and Apple Silicon. It is ad-hoc signed but not notarized, so macOS may block it on first launch.
+
+The Linux ZIP also includes `after-class.png` for Steam or desktop shortcuts.
 
 ### Rebuild the artwork and sound
 
-Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with the `libvorbis` encoder. The artwork lives in `tools/draw_art.py` and `tools/draw_people.py`, and `tools/make_audio.py` contains the score and synthesizer. The build writes PNGs to `game/art/` and Oggs to `game/audio/`. The assets are already bundled, so these tools aren't needed to play, test, or export the game.
+Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with the `libvorbis` encoder. The artwork lives in `tools/draw_art.py`, `tools/draw_people.py`, and `tools/draw_icon.py`, and `tools/make_audio.py` contains the score and synthesizer. The build writes PNGs to `game/art/` and Oggs to `game/audio/`. The assets are already bundled, so these tools aren't needed to play, test, or export the game.
 
 ### Project structure
 
@@ -125,7 +145,7 @@ make serve-site  # Build and preview the staged site
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 18 classroom and input combinations, plus an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 18 classroom and input combinations, an HTTP smoke test of the packaged site under `/school-game/`, and a Chromium test of Web audio. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
@@ -141,5 +161,7 @@ git push origin v0.1.1
 - `make test` clears all six classrooms, rotating between keyboard, multitouch, and gamepad input.
 - `make test-matrix` clears every classroom with each of the three input methods.
 - `make test-pages` serves the staged site under `/school-game/` and checks the WebAssembly runtime, Godot game pack, and source download.
+- `make test-web-audio` runs the staged game in headless Chromium and checks that hall music starts once after a click, keeps playing without restarting, and responds to pause and mute. In a Python virtual environment, install the test dependencies with `python -m pip install -r tests/requirements-web.txt` and the browser with `python -m playwright install --no-shell chromium`. Run Make with the same Python environment.
+- `make test-steam` checks shortcut creation, updates, removal and package extraction with a temporary Steam profile.
 
 The driver in `game/qa/playthrough.gd` uses normal input and observes the game without setting positions or health. It checks pause navigation, the touch overlay, media imports, jumping while moving, and at least two attacks per teacher before earning stamps. The headless tests isolate player saves. Use a phone or Steam Deck for physical controls, rendering, sound, and frame-pacing checks.

@@ -31,8 +31,14 @@ jobs:
           python3 .github/scripts/setup-godot.py "$install_dir" "${template_args[@]}"
           echo "GODOT=$install_dir/bin/godot" >> "$GITHUB_ENV"
           echo "XDG_DATA_HOME=$install_dir/share" >> "$GITHUB_ENV"
+      - name: Install Chromium for the Web audio test
+        run: |
+          browser_env="$RUNNER_TEMP/after-class-browser"
+          python3 -m venv "$browser_env"
+          "$browser_env/bin/python" -m pip install -r tests/requirements-web.txt
+          "$browser_env/bin/python" -m playwright install --with-deps --no-shell chromium
       - name: Test, build and package
-        run: make test-matrix release-assets
+        run: make test-matrix release-assets test-web-audio PYTHON="$RUNNER_TEMP/after-class-browser/bin/python"
       - name: Export and smoke-test desktop packages
         if: github.event_name == 'push' && github.ref_type == 'tag'
         run: |

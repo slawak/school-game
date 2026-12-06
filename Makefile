@@ -8,7 +8,8 @@ PORT ?= 8000
 PROJECT := $(CURDIR)/game
 GODOT_LAUNCHER := sh tools/run-godot.sh
 WEB_DIR := build/godot
-WEB_FILES := $(addprefix $(WEB_DIR)/,index.html index.js index.wasm index.pck index.png index.audio.worklet.js index.audio.position.worklet.js)
+WEB_FILES := $(addprefix $(WEB_DIR)/,index.html index.js index.wasm index.pck index.png \
+             index.icon.png index.apple-touch-icon.png index.audio.worklet.js index.audio.position.worklet.js)
 GODOT_INPUTS := tools/run-godot.sh game/export_presets.cfg game/project.godot \
                 $(shell find game -path game/.godot -prune -o -type f -print | sort)
 PAGES_DIR := build/pages
@@ -23,21 +24,28 @@ HOST_ARCH := $(shell uname -m)
 ifeq ($(HOST_OS):$(HOST_ARCH),Linux:x86_64)
 RUN_ZIP := $(LINUX_ZIP)
 RUN_EXE := after-class-linux-x86_64
+STEAM_PLATFORM := linux
 else ifeq ($(HOST_OS),Darwin)
 RUN_ZIP := $(MACOS_ZIP)
 RUN_EXE := After Class.app/Contents/MacOS/After Class
 else ifneq ($(filter MINGW% MSYS% CYGWIN%,$(HOST_OS)),)
 RUN_ZIP := $(WINDOWS_ZIP)
 RUN_EXE := after-class-windows-x86_64.exe
+STEAM_PLATFORM := windows
 endif
 
+STEAM_ARGS = --exe "build/steam/$(STEAM_PLATFORM)/$(RUN_EXE)" \
+             --steam-root "$(STEAM_ROOT)" --steam-user-id "$(STEAM_USER_ID)"
+
 .PHONY: help run run-desktop editor web wasm serve-web site serve-site pages release-assets desktop assets import \
-        test test-godot test-pages test-matrix
+        steam-add steam-remove test test-godot test-pages test-web-audio test-matrix test-steam
 
 help:
 	@printf '%s\n' \
 	  'make run          Play natively without opening the editor' \
 	  'make run-desktop  Build if needed and play the packaged desktop release' \
+	  'make steam-add    Build if needed and add After Class to Steam on Deck or Windows' \
+	  'make steam-remove Remove the Steam shortcut without removing the build or saves' \
 	  'make editor       Open the Godot editor' \
 	  'make web          Export Godot to WebAssembly in build/godot/ (alias: wasm)' \
 	  'make serve-web    Build and serve the WebAssembly export' \
@@ -45,12 +53,14 @@ help:
 	  'make serve-site   Build and preview the publishable site' \
 	  'make pages        Stage the self-contained GitHub Pages site in build/pages/' \
 	  'make test-pages   Build and smoke-test the staged site under /school-game/' \
+	  'make test-web-audio  Check music playback in the staged site using Chromium' \
 	  'make release-assets  Smoke-test the site and write Web and source ZIPs' \
 	  'make desktop      Export Linux, Windows and macOS ZIPs to build/release/' \
 	  'make assets       Rebuild the HD pixel art and original soundtrack' \
 	  'make test         Run the headless Godot playthrough and media checks' \
 	  'make test-matrix  Run every classroom with keyboard, touch and gamepad' \
 	  'make test-godot   Run the headless Godot playthrough' \
+	  'make test-steam   Test Steam shortcuts without touching your Steam library' \
 	  '' \
 	  'Overrides: GODOT=/path/to/godot PYTHON=python3 PORT=8001' \
 	  'Startup options: make run-desktop ARGS="--fullscreen --no-sound"'
@@ -67,6 +77,17 @@ else
 	trap 'rm -rf -- "$$stage"' EXIT; \
 	unzip -q "$(RUN_ZIP)" -d "$$stage"; \
 	"$$stage/$(RUN_EXE)" $(GODOT_ARGS) -- $(ARGS)
+endif
+
+ifeq ($(STEAM_PLATFORM),)
+steam-add steam-remove:
+	@printf '%s\n' 'Steam shortcuts are supported on Linux x86-64 (Steam Deck) and Windows (MSYS2).' >&2; exit 1
+else
+steam-add: $(RUN_ZIP)
+	"$(PYTHON)" tools/steam_shortcut.py add $(STEAM_ARGS) --archive "$(RUN_ZIP)"
+
+steam-remove:
+	"$(PYTHON)" tools/steam_shortcut.py remove $(STEAM_ARGS)
 endif
 
 editor:
@@ -103,6 +124,12 @@ pages: web
 test-pages: pages
 	"$(PYTHON)" tests/test-pages.py "$(PAGES_DIR)"
 
+test-web-audio: pages
+	"$(PYTHON)" tests/test-web-audio.py "$(PAGES_DIR)"
+
+test-steam:
+	"$(PYTHON)" tests/test-steam.py
+
 release-assets: test-pages
 	mkdir -p "$(RELEASE_DIR)"
 	cp "$(PAGES_DIR)/after-class-source.zip" "$(RELEASE_DIR)/"
@@ -119,14 +146,18 @@ $(MACOS_ZIP): DESKTOP_PRESET := macOS
 
 # Godot's desktop ZIP exports share a temporary staging directory for the project.
 $(LINUX_ZIP) $(WINDOWS_ZIP) $(MACOS_ZIP): $(DESKTOP_INPUTS) | import
-	mkdir -p "$(@D)"
-	rm -f "$@"
-	$(GODOT_LAUNCHER) --headless --path "$(PROJECT)" --export-release "$(DESKTOP_PRESET)" "$(abspath $@)"
-	"$(PYTHON)" tools/desktop_notices.py "$@"
+	@set -eu; \
+	mkdir -p "$(@D)"; \
+	stage=$$(mktemp -d "$(abspath $(@D))/.desktop-export.XXXXXX"); \
+	trap 'rm -rf -- "$$stage"' EXIT; \
+	$(GODOT_LAUNCHER) --headless --path "$(PROJECT)" --export-release "$(DESKTOP_PRESET)" "$$stage/$(@F)"; \
+	"$(PYTHON)" tools/desktop_notices.py "$$stage/$(@F)"; \
+	mv -f -- "$$stage/$(@F)" "$@"
 
 assets:
 	"$(PYTHON)" tools/draw_art.py
 	"$(PYTHON)" tools/draw_people.py
+	"$(PYTHON)" tools/draw_icon.py
 	"$(PYTHON)" tools/make_audio.py
 
 

@@ -1,4 +1,4 @@
-"""Add the project and engine notices to Godot's desktop ZIPs."""
+"""Add license notices and the Linux shortcut icon to Godot's desktop ZIPs."""
 
 from copy import copy
 from pathlib import Path
@@ -25,4 +25,7 @@ for path in map(Path, sys.argv[1:]):
                     copyfileobj(source, target, length=1024 * 1024)
             for notice in map(Path, notices):
                 archive.write(root / notice, notice.name)
+            if path.name == "after-class-linux-x86_64.zip":
+                # Linux executables don't embed a file-manager or shortcut icon.
+                archive.write(root / "game/art/icon.png", "after-class.png")
         output.replace(path)
