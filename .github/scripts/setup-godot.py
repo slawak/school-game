@@ -1,10 +1,10 @@
-"""Install the official Linux editor and just the two templates used by CI."""
+"""Install the official Linux editor and the templates needed for CI."""
 
+import argparse
 import hashlib
 import io
 from pathlib import Path
 import shutil
-import sys
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -13,9 +13,14 @@ VERSION = "4.7.2"
 DOWNLOAD = f"https://godot-releases.nbg1.your-objectstorage.com/{VERSION}-stable/"
 EDITOR = f"Godot_v{VERSION}-stable_linux.x86_64"
 EDITOR_SHA256 = "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
-TEMPLATE_SHA256 = {
+WEB_TEMPLATES = {
     "web_nothreads_debug.zip": "08962aefef811b603541d7951ac67ef00413aad2d978855183c28adee98f626a",
     "web_nothreads_release.zip": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0",
+}
+DESKTOP_TEMPLATES = {
+    "linux_release.x86_64": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63",
+    "windows_release_x86_64.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "macos.zip": "88df5e2e6fee99088699be66e6d42e4da4fb0c5619d054297d755a49558a4792",
 }
 
 
@@ -68,7 +73,7 @@ def copy_checked(source, destination, expected):
         raise ValueError(f"Checksum mismatch: {destination.name}")
 
 
-def install(root):
+def install(root, desktop=False):
     editor_path = root / "bin" / "godot"
     template_path = root / "share" / "godot" / "export_templates" / f"{VERSION}.stable"
     editor_path.parent.mkdir(parents=True, exist_ok=True)
@@ -83,10 +88,11 @@ def install(root):
             shutil.copyfileobj(source, output)
         editor_path.chmod(0o755)
 
-        # The full multi-platform archive is over 1 GB. Fetch only the two Web entries.
+        # Fetch only the necessary entries from the full multi-platform archive.
         archive_url = DOWNLOAD + f"Godot_v{VERSION}-stable_export_templates.tpz"
+        templates = WEB_TEMPLATES | DESKTOP_TEMPLATES if desktop else WEB_TEMPLATES
         with RemoteArchive(archive_url) as remote, ZipFile(remote) as archive:
-            for name, checksum in TEMPLATE_SHA256.items():
+            for name, checksum in templates.items():
                 print(f"Downloading {name}", flush=True)
                 staged = Path(tmp) / name
                 with archive.open(f"templates/{name}") as source:
@@ -95,4 +101,8 @@ def install(root):
 
 
 if __name__ == "__main__":
-    install(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--desktop", action="store_true", help="also install desktop release templates")
+    args = parser.parse_args()
+    install(args.root, desktop=args.desktop)

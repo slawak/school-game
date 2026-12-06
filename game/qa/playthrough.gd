@@ -1,7 +1,7 @@
 extends Node
 ## Launch with tests/run-godot-test.sh to isolate the test's preferences and stamps.
-const KEYS := {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "throw": KEY_X}
-const PAD := {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "jump": JOY_BUTTON_A, "throw": JOY_BUTTON_X}
+const KEYS := {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "throw": KEY_X, "pause": KEY_P}
+const PAD := {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "jump": JOY_BUTTON_A, "throw": JOY_BUTTON_X, "pause": JOY_BUTTON_START}
 const TOUCH := {"left": Vector2(65,466), "right": Vector2(189,466), "up": Vector2(127,417), "down": Vector2(127,501), "jump": Vector2(887,447), "throw": Vector2(791,466)}
 const Art = preload("res://art.gd")
 const Sound = preload("res://sound.gd")
@@ -145,27 +145,56 @@ func _tap(position: Vector2, touch: bool = false) -> void:
 func _check_options() -> bool:
     var before: Dictionary = game.get_snapshot()
     if not before.sound or before.touch_controls or before.touch_mode != "Auto": return false
+    var resume: Vector2 = game._pause_rect(0).get_center()
+    var sound: Vector2 = game._pause_rect(1).get_center()
+    var touch: Vector2 = game._pause_rect(2).get_center()
     _tap(Vector2(921,40))
     if not game.get_snapshot().paused or game.get_snapshot().touch_mode != "Auto": return false
-    _tap(Vector2(480,345))
+    _tap(touch)
     if game.get_snapshot().touch_mode != "Off": return false
-    _tap(Vector2(480,345))
+    _tap(touch)
     if game.get_snapshot().touch_mode != "Auto": return false
-    _tap(Vector2(480,400))
+    _tap(sound)
     if game.get_snapshot().sound: return false
-    _tap(Vector2(480,400))
+    _tap(sound)
     if not game.get_snapshot().sound: return false
-    _tap(Vector2(480,290))
+    _tap(resume)
     _tap(Vector2(30,90), true)
     if not game.get_snapshot().touch_controls: return false
     _tap(Vector2(921,40))
     if not game.get_snapshot().paused or game.get_snapshot().touch_mode != "On": return false
-    _tap(Vector2(480,345))
+    _tap(touch)
     _tap(Vector2(30,90), true)
     if game.get_snapshot().touch_controls or game.get_snapshot().touch_mode != "Off": return false
-    _tap(Vector2(480,345))
-    _tap(Vector2(480,290))
+    _tap(touch)
+    _tap(resume)
     return game.get_snapshot().touch_controls and not game.get_snapshot().paused
+
+func _press_pad(action: String) -> void:
+    await drive([action],2)
+    await drive([],2)
+
+func _check_gamepad_options() -> bool:
+    profile = "gamepad"
+    await _press_pad("pause")
+    if not game.get_snapshot().paused: return false
+    await _press_pad("down")
+    await _press_pad("jump")
+    if game.get_snapshot().sound: return false
+    await _press_pad("jump")
+    if not game.get_snapshot().sound: return false
+    await _press_pad("down")
+    await _press_pad("jump")
+    if game.get_snapshot().touch_mode != "Off": return false
+    await _press_pad("jump")
+    if game.get_snapshot().touch_mode != "On": return false
+    await _press_pad("down")
+    if game._pause_items()[game.pause_selection] != "fullscreen": return false
+    await _press_pad("up")
+    await _press_pad("up")
+    await _press_pad("up")
+    await _press_pad("jump")
+    return not game.get_snapshot().paused
 
 func _run() -> void:
     game = get_parent()
@@ -185,6 +214,11 @@ func _run() -> void:
         get_tree().quit(1)
         return
     print("PASS default sound, pause settings, and touch visibility")
+    if not await _check_gamepad_options():
+        push_error("FAIL gamepad navigation or pause options")
+        get_tree().quit(1)
+        return
+    print("PASS gamepad pause navigation")
     for index in 3:
         profile = ["keyboard","touch","gamepad"][index]
         if not await clear_class(index):
@@ -194,4 +228,14 @@ func _run() -> void:
         await drive([],2)
         print("PASS %s classroom %d at physics tick %d" % [profile,index+1,ticks])
     print("PASS all")
-    get_tree().quit(0)
+    if OS.has_feature("web"):
+        get_tree().quit(0)
+        return
+    await _press_pad("jump")
+    await _press_pad("pause")
+    await _press_pad("up")
+    if game.get_snapshot().paused and game._pause_items()[game.pause_selection] == "quit":
+        print("Selecting native Quit with the gamepad")
+        await _press_pad("jump")
+    push_error("FAIL gamepad Quit did not close the native game")
+    get_tree().quit(1)

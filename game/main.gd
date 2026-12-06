@@ -15,14 +15,18 @@ const TOUCH_BUTTONS := {"left":Vector2(65,466),"right":Vector2(189,466),"up":Vec
 const BOSS_X := 1810.0
 const FLOOR_Y := 416.0
 const SAVE_PATH := "user://after_class.cfg"
-const MENU_TOUCH_BUTTON := Rect2(360,324,240,44)
-const MENU_SOUND_BUTTON := Rect2(360,378,240,44)
-const MENU_CORRIDOR_BUTTON := Rect2(360,432,240,44)
+const MENU_ROW := Rect2(325,150,310,44)
+const MENU_STEP := 51
 
 var qa_run := "--agent-qa" in OS.get_cmdline_user_args()
 var phase := "hall"
 var room := 0
 var paused := false
+var pause_selection := 0
+var fullscreen_pointer := -2
+var fullscreen_hint := false
+var previous_window_mode := DisplayServer.WINDOW_MODE_WINDOWED
+var preferences := ConfigFile.new()
 var cleared := [false,false,false]
 var hall_feet := Vector2(268,305)
 var walk_target := -1
@@ -66,8 +70,12 @@ var stamp_timer := 0.0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if OS.has_feature("web"):
+		# Fullscreen requests must reach the browser during the input gesture.
+		Input.use_accumulated_input = false
 	_bind_actions()
 	_load_progress()
+	_apply_startup_options(OS.get_cmdline_user_args())
 	add_child(soundtrack)
 	_sync_audio()
 	add_child(geometry)
@@ -113,21 +121,32 @@ func _bind_actions() -> void:
 
 func _load_progress() -> void:
 	if qa_run: return
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
+	if preferences.load(SAVE_PATH) == OK:
 		for i in 3:
-			cleared[i] = cfg.get_value("stamps",SUBJECTS[i],false) == true
-		touch_enabled = cfg.get_value("input","touch_overlay",true) == true
-		sound_on = cfg.get_value("audio","enabled",true) == true
+			cleared[i] = preferences.get_value("stamps",SUBJECTS[i],false) == true
+		touch_enabled = preferences.get_value("input","touch_overlay",true) == true
+		sound_on = preferences.get_value("audio","enabled",true) == true
+
+func _apply_startup_options(args: PackedStringArray) -> void:
+	var mode := -1
+	for option in args:
+		match option:
+			"--fullscreen": mode = DisplayServer.WINDOW_MODE_FULLSCREEN
+			"--windowed": mode = DisplayServer.WINDOW_MODE_WINDOWED
+			"--sound": sound_on = true
+			"--no-sound": sound_on = false
+			"--touch-controls":
+				touch_enabled = true
+				touch_seen = true
+			"--no-touch-controls": touch_enabled = false
+	if mode >= 0 and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(mode)
 
 func _save() -> void:
 	if qa_run: return
-	var cfg := ConfigFile.new()
 	for i in 3:
-		cfg.set_value("stamps",SUBJECTS[i],cleared[i])
-	cfg.set_value("input","touch_overlay",touch_enabled)
-	cfg.set_value("audio","enabled",sound_on)
-	cfg.save(SAVE_PATH)
+		preferences.set_value("stamps",SUBJECTS[i],cleared[i])
+	preferences.save(SAVE_PATH)
 
 func _sync_audio() -> void:
 	var track := "hall" if phase == "hall" else ""
@@ -137,6 +156,7 @@ func _sync_audio() -> void:
 
 func _toggle_sound() -> void:
 	sound_on = not sound_on
+	preferences.set_value("audio","enabled",sound_on)
 	_save()
 	_sync_audio()
 	if sound_on:
@@ -153,13 +173,67 @@ func _touch_controls_mode() -> String:
 func _toggle_touch_controls() -> void:
 	touch_enabled = not touch_enabled
 	touch_ids.clear()
+	preferences.set_value("input","touch_overlay",touch_enabled)
 	_save()
 	queue_redraw()
+
+func _is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
+func _toggle_fullscreen(by_gesture: bool) -> void:
+	if _is_fullscreen():
+		DisplayServer.window_set_mode(previous_window_mode)
+		if not OS.has_feature("web"):
+			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS,false)
+	elif OS.has_feature("web") and not by_gesture:
+		fullscreen_hint = true
+		return
+	elif DisplayServer.get_name() != "headless":
+		previous_window_mode = DisplayServer.window_get_mode()
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	fullscreen_hint = false
+
+func _set_paused(value: bool) -> void:
+	if value == paused: return
+	paused = value
+	pause_selection = 0
+	fullscreen_pointer = -2
+	fullscreen_hint = false
+	touch_ids.clear()
+
+func _pause_items() -> PackedStringArray:
+	var items := PackedStringArray(["resume", "sound", "touch", "fullscreen"])
+	if phase == "room": items.append("corridor")
+	if not OS.has_feature("web"): items.append("quit")
+	return items
+
+func _pause_rect(index: int) -> Rect2:
+	return Rect2(MENU_ROW.position + Vector2(0,index * MENU_STEP),MENU_ROW.size)
+
+func _activate_pause_item(item: String, by_gesture: bool) -> void:
+	match item:
+		"resume": _set_paused(false)
+		"sound": _toggle_sound()
+		"touch": _toggle_touch_controls()
+		"fullscreen": _toggle_fullscreen(by_gesture)
+		"corridor": _return_hall()
+		"quit": get_tree().quit()
 
 func _input(e:InputEvent) -> void:
 	# A web browser may not start audio before a keyboard, mouse, or touch gesture.
 	if (e is InputEventKey or e is InputEventMouseButton or e is InputEventScreenTouch) and e.is_pressed():
 		audio_activated = true
+	if e is InputEventKey and e.pressed:
+		if e.physical_keycode == KEY_F and not e.ctrl_pressed and not e.alt_pressed and not e.meta_pressed:
+			if not e.echo: _toggle_fullscreen(true)
+			return
+		if paused and e.physical_keycode in [KEY_SPACE, KEY_Z, KEY_ENTER]:
+			if not e.echo:
+				_activate_pause_item(_pause_items()[pause_selection],true)
+			# Do not feed a menu confirmation into the room's gameplay actions.
+			last["jump"] = Input.is_action_pressed("jump")
+			last["throw"] = Input.is_action_pressed("throw")
+			return
 	if e.is_action_pressed("sound") and not e.is_echo():
 		_toggle_sound()
 		return
@@ -185,20 +259,22 @@ func _input(e:InputEvent) -> void:
 func _pointer(id:int, p:Vector2, pressed:bool) -> void:
 	if not pressed:
 		touch_ids.erase(id)
+		if paused and fullscreen_pointer == id:
+			fullscreen_pointer = -2
+			if _pause_rect(_pause_items().find("fullscreen")).has_point(p):
+				_toggle_fullscreen(true)
 		return
 	if p.distance_to(Vector2(921,40)) <= 28 and phase != "complete":
-		paused = not paused
-		touch_ids.clear()
+		_set_paused(not paused)
 		return
 	if paused:
-		if Rect2(360,270,240,44).has_point(p):
-			paused = false
-		elif MENU_TOUCH_BUTTON.has_point(p):
-			_toggle_touch_controls()
-		elif MENU_SOUND_BUTTON.has_point(p):
-			_toggle_sound()
-		elif phase == "room" and MENU_CORRIDOR_BUTTON.has_point(p):
-			_return_hall()
+		var items := _pause_items()
+		for i in items.size():
+			if not _pause_rect(i).has_point(p): continue
+			pause_selection = i
+			if items[i] == "fullscreen": fullscreen_pointer = id
+			else: _activate_pause_item(items[i],true)
+			break
 		return
 	if phase == "complete":
 		phase = "hall"
@@ -238,7 +314,7 @@ func _notification(what:int) -> void:
 		touch_ids.clear()
 		pending.clear()
 		if is_node_ready() and phase == "room":
-			paused = true
+			_set_paused(true)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		audio_focused = true
 
@@ -250,9 +326,12 @@ func _physics_process(dt:float) -> void:
 		last[action] = held[action]
 	pending.clear()
 	if just["pause"] and phase != "complete":
-		paused = not paused
+		_set_paused(not paused)
 	if paused:
-		if just["jump"]: paused = false
+		var items := _pause_items()
+		var direction := int(just["down"]) - int(just["up"])
+		pause_selection = posmod(pause_selection + direction,items.size())
+		if just["jump"]: _activate_pause_item(items[pause_selection],false)
 		elif just["throw"] and phase == "room": _return_hall()
 		_sync_audio()
 		queue_redraw()
@@ -564,19 +643,25 @@ func _draw_controls() -> void:
 
 func _draw_menu() -> void:
 	draw_rect(Rect2(Vector2.ZERO,SIZE),Color(0.04,0.07,0.12,0.76))
-	draw_rect(Rect2(290,142,380,350 if paused and phase == "room" else 292),INK)
-	draw_rect(Rect2(290,142,380,4),Color("#FFD486"))
 	if phase == "complete":
+		draw_rect(Rect2(290,142,380,292),INK)
+		draw_rect(Rect2(290,142,380,4),Color("#FFD486"))
 		_middle(Vector2(480,226),"TERM COMPLETE",34)
 		_middle(Vector2(480,270),"All three classroom stamps earned.",18)
 		_chip(363,318,234,44,"Return to corridor",18)
 	else:
-		_middle(Vector2(480,201),"RECESS",33)
-		_middle(Vector2(480,240),"Your game is paused.",17)
-		_chip(360,270,240,44,"Resume   ·   Space / A",17)
+		var items := _pause_items()
+		var bottom := _pause_rect(items.size()-1).end.y
+		draw_rect(Rect2(285,74,390,bottom-74+45),INK)
+		draw_rect(Rect2(285,74,390,4),Color("#FFD486"))
+		_middle(Vector2(480,125),"RECESS",33)
 		var touch_mode := _touch_controls_mode()
-		var touch_label := "Touch: Auto (tap to show)" if touch_mode == "Auto" else "Touch controls: " + touch_mode
-		_chip(MENU_TOUCH_BUTTON.position.x,MENU_TOUCH_BUTTON.position.y,MENU_TOUCH_BUTTON.size.x,MENU_TOUCH_BUTTON.size.y,touch_label,17)
-		_chip(MENU_SOUND_BUTTON.position.x,MENU_SOUND_BUTTON.position.y,MENU_SOUND_BUTTON.size.x,MENU_SOUND_BUTTON.size.y,"Sound "+("on" if sound_on else "off")+"   ·   M / Y",17)
-		if phase == "room":
-			_chip(MENU_CORRIDOR_BUTTON.position.x,MENU_CORRIDOR_BUTTON.position.y,MENU_CORRIDOR_BUTTON.size.x,MENU_CORRIDOR_BUTTON.size.y,"Corridor   ·   X",17)
+		var labels := {"resume":"Resume", "sound":"Sound: " + ("On" if sound_on else "Off"),
+			"touch":"Touch controls: " + touch_mode, "fullscreen":("Exit fullscreen" if _is_fullscreen() else "Fullscreen") + "   ·   F",
+			"corridor":"Return to corridor", "quit":"Quit game"}
+		for i in items.size():
+			var rect := _pause_rect(i)
+			_chip(rect.position.x,rect.position.y,rect.size.x,rect.size.y,labels[items[i]],17)
+			if i == pause_selection: draw_rect(rect,Color("#FFD486"),false,2)
+		var help := "Click, tap, or press F for fullscreen" if fullscreen_hint else "↑ / ↓ or D-pad   ·   Space / A to select"
+		_middle(Vector2(480,bottom+28),help,15)

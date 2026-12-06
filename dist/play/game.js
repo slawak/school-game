@@ -12,6 +12,10 @@ let state={mode:'hall',room:0,x:95,y:60,vx:0,vy:0,grounded:true,facing:1,hp:4,bo
   hurt:0,shoot:0,jumpBuffer:0,coyote:0,t:0,walk:0,simTime:0,paused:false,stamps:[false,false,false],
   missiles:[],planes:[],sparks:[],sound:true,touchSeen:false,touchEnabled:true,flash:0,inputType:'Keyboard',lastDoor:0};
 const screenEl=document.getElementById('screen'), actionButton=document.getElementById('action');
+const app=document.getElementById('app'), fullscreenButton=document.getElementById('fullscreen');
+const fullscreenStatus=document.getElementById('fullscreen-status');
+const pauseButtons=['resume','sound','touch-controls','fullscreen'].map(id=>document.getElementById(id));
+let pauseSelection=0;
 const chiptune=new ChipSound();
 try{const data=JSON.parse(localStorage.getItem('after-class.v1')||'{}');
  if(Array.isArray(data.stamps)&&data.stamps.length===3)state.stamps=data.stamps.map(v=>v===true);
@@ -25,6 +29,29 @@ function updateSound(){const track=state.mode==='hall'?'hall':['level','boss'].i
 function toggleSound(){state.sound=!state.sound;save();refresh();if(state.sound){chiptune.unlock();chiptune.play('select');}}
 function touchControlsVisible(){return state.touchSeen&&state.touchEnabled;}
 function toggleTouchControls(){state.touchEnabled=!state.touchEnabled;releaseAll();save();refresh();}
+function showFullscreenStatus(message=''){
+ fullscreenStatus.textContent=message;
+ fullscreenStatus.hidden=!message;
+}
+function syncFullscreen(){
+ const active=document.fullscreenElement===app;
+ fullscreenButton.textContent=active?'Exit fullscreen':'Fullscreen';
+ fullscreenButton.setAttribute('aria-pressed',String(active));
+ showFullscreenStatus();
+}
+async function toggleFullscreen(byGesture){
+ try{
+  if(document.fullscreenElement===app)await document.exitFullscreen();
+  else if(!document.fullscreenEnabled||!app.requestFullscreen)showFullscreenStatus('Fullscreen is unavailable in this browser.');
+  else if(!byGesture)showFullscreenStatus('Click, tap, or press F for fullscreen.');
+  else await app.requestFullscreen();
+ }catch{showFullscreenStatus('The browser did not allow fullscreen.');}
+}
+function selectPause(index,focus=false){
+ pauseSelection=(index+pauseButtons.length)%pauseButtons.length;
+ pauseButtons.forEach((button,i)=>{button.dataset.selected=String(state.paused&&i===pauseSelection);});
+ if(focus)pauseButtons[pauseSelection].focus({preventScroll:true});
+}
 function nearestDoor(){let best=0;for(let i=1;i<doors.length;i++)if(Math.abs(state.x-doors[i])<Math.abs(state.x-doors[best]))best=i;return Math.abs(state.x-doors[best])<82&&state.y>22?best:-1;}
 function refresh(){
  let s=state,r=rooms[s.room],d=nearestDoor(),inHall=s.mode==='hall';
@@ -46,9 +73,15 @@ function refresh(){
  dialog.hidden=!s.paused&&!end;document.getElementById('pause').textContent=s.paused?'Resume':'Pause';
  if(!dialog.hidden){document.getElementById('dialogType').textContent=s.paused?'Recess':(s.mode==='complete'?'School day complete':'Class dismissed');
  document.getElementById('dialogTitle').textContent=s.paused?'Take a breather.':(s.mode==='complete'?'Last bell!':r.name+' passed!');
- document.getElementById('dialogText').textContent=s.paused?'Arrows or WASD to move. Space to jump. X, J or E to throw or enter. Gamepad: D-pad or stick, A and X.':s.stamps.filter(Boolean).length+' of 3 class stamps collected. Return to the corridor to choose a classroom.';
+ document.getElementById('dialogText').textContent=s.paused?'Use ↑ / ↓ or the D-pad to move through options. Press Space or A to select.':s.stamps.filter(Boolean).length+' of 3 class stamps collected. Return to the corridor to choose a classroom.';
  document.getElementById('resume').textContent=s.paused?'Resume':'Back to corridor';}}
-function togglePause(){if(!['hall','level','boss'].includes(state.mode))return;state.paused=!state.paused;releaseAll();refresh();}
+function togglePause(){
+ if(!['hall','level','boss'].includes(state.mode))return;
+ state.paused=!state.paused;
+ releaseAll();showFullscreenStatus();refresh();
+ selectPause(0,state.paused);
+ if(!state.paused)screenEl.focus({preventScroll:true});
+}
 function leaveRoom(){const s=state; s.mode='hall';s.x=doors[s.room];s.y=60;s.vx=s.vy=0;s.attack='';s.camera=0;s.missiles=[];s.planes=[];s.sparks=[];s.lastDoor=s.room;s.hurt=0;record('hall');refresh();}
 function enter(i){if(i<0||i>2)return;Object.assign(state,{mode:'level',room:i,x:65,y:floorY,vx:0,vy:0,grounded:true,facing:1,hp:4,bossHp:6,bossX:1700,bossY:floorY,camera:0,checkpoint:65,attack:'',attackClock:0,cycle:0,hurt:.35,shoot:.3,jumpBuffer:0,coyote:0,missiles:[],planes:[],sparks:[]});record('enter',rooms[i].name);refresh();chiptune.play('door');}
 function sparks(x,y,c){for(let i=0;i<8;i++){const a=i*.785;state.sparks.push({x,y,vx:Math.cos(a)*69,vy:Math.sin(a)*66-25,life:.36,c});}}
@@ -195,7 +228,16 @@ function step(dt) {
   readInput();
   if (pressed('pause')) togglePause();
   if (pressed('sound')) toggleSound();
-  if (state.paused) return;
+  if (state.paused) {
+    const direction=Number(pressed('down'))-Number(pressed('up'));
+    if(direction)selectPause(pauseSelection+direction,true);
+    if(pressed('jump')){
+      const selected=pauseButtons[pauseSelection];
+      if(selected===fullscreenButton)toggleFullscreen(false);
+      else selected.onclick();
+    }
+    return;
+  }
   if (state.mode === 'clear' || state.mode === 'complete') {
     if (pressed('jump') || pressed('act')) leaveRoom();
     return;
@@ -216,7 +258,7 @@ function step(dt) {
 }
 
 function releaseAll(){keys.clear();held.clear();quickTaps.clear();}
-function capture(e){if(e.code==='KeyM'&&!e.repeat){toggleSound();return;}if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space','Enter','Escape','KeyP','KeyW','KeyS','KeyA','KeyD','KeyE','KeyX','KeyJ'].includes(e.code)){if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space')&&e.target.closest('.tools,#dialog'))return;e.preventDefault();if(e.repeat)return;keys.add(e.code);quickTaps.add(e.code);state.inputType='Keyboard';}}
+function capture(e){if(e.code==='KeyF'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();if(!e.repeat)toggleFullscreen(true);return;}if(e.code==='KeyM'&&!e.repeat){toggleSound();return;}if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space','Enter','Escape','KeyP','KeyW','KeyS','KeyA','KeyD','KeyE','KeyX','KeyJ'].includes(e.code)){if(e.target.tagName==='BUTTON'&&(e.code==='Enter'||e.code==='Space')&&e.target.closest('.tools,#dialog'))return;e.preventDefault();if(e.repeat)return;keys.add(e.code);quickTaps.add(e.code);state.inputType='Keyboard';}}
 window.addEventListener('keydown',capture);window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',releaseAll);
 for(const gesture of ['keydown','pointerdown','pointerup'])window.addEventListener(gesture,()=>chiptune.unlock(),{capture:true});
 // Let a first tap hit the existing canvas layout before revealing the footer controls.
@@ -228,5 +270,9 @@ for(const el of document.querySelectorAll('[data-act]')){
  el.addEventListener('contextmenu',e=>e.preventDefault());}
 document.getElementById('pause').onclick=togglePause;document.getElementById('resume').onclick=()=>state.paused?togglePause():leaveRoom();document.getElementById('sound').onclick=toggleSound;
 document.getElementById('touch-controls').onclick=toggleTouchControls;
+fullscreenButton.onclick=()=>toggleFullscreen(true);
+document.addEventListener('fullscreenchange',syncFullscreen);
+pauseButtons.forEach((button,index)=>button.addEventListener('focus',()=>{if(state.paused)selectPause(index);}));
 Object.defineProperty(window,'classroomSnapshot',{value:()=>JSON.parse(JSON.stringify({...state,controls:nowActions,doors,pits,grounds:ledges,events})),writable:false});
+syncFullscreen();
 refresh();

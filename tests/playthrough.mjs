@@ -218,6 +218,46 @@ function testTouchVisibility() {
 }
 testTouchVisibility();
 
+async function testPauseGamepadAndFullscreen() {
+  const game=gameFixture(), pad=game.connectPad();
+  const app=game.elements.get('app'), fullscreen=game.elements.get('fullscreen');
+  const status=game.elements.get('fullscreen-status');
+  game.doc.fullscreenEnabled=true;
+  app.requestFullscreen=async()=>{
+    game.doc.fullscreenElement=app;
+    game.doc.emit('fullscreenchange');
+  };
+  game.doc.exitFullscreen=async()=>{
+    game.doc.fullscreenElement=null;
+    game.doc.emit('fullscreenchange');
+  };
+  function press(button) {
+    pad.buttons[button].pressed=true;
+    game.frames(2);
+    pad.buttons[button].pressed=false;
+    game.frames(2);
+  }
+  press(9); // Start
+  assert.equal(game.snapshot().paused,true);
+  press(13); press(0); // Down, A
+  assert.equal(game.snapshot().sound,false);
+  press(13); press(0);
+  assert.equal(game.snapshot().touchEnabled,false);
+  press(13); press(0);
+  assert.match(status.textContent,/press F/i,'Browser fullscreen asks for an allowed gesture');
+  await fullscreen.onclick();
+  assert.equal(game.doc.fullscreenElement,app,'Fullscreen includes the pause menu and touch controls');
+  assert.equal(fullscreen.textContent,'Exit fullscreen');
+  press(0);
+  assert.equal(game.doc.fullscreenElement,null,'Gamepad can exit browser fullscreen');
+  game.key('keydown','KeyF','f');
+  assert.equal(game.doc.fullscreenElement,app,'Keyboard shortcut enters fullscreen directly');
+  press(13); press(0);
+  assert.equal(game.snapshot().paused,false,'Down wraps to Resume');
+  console.log('PASS gamepad pause navigation and browser fullscreen controls');
+}
+await testPauseGamepadAndFullscreen();
+
 // Tap the visibly labeled Math door in landscape, portrait and desktop framing.
 for (const [width, height, clientX, clientY] of [[844,285,313,96],[390,600,210,200],[960,540,275,194]]) {
   const panel = gameFixture(new Map(), {width,height});

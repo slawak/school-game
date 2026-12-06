@@ -9,7 +9,7 @@ A student has three classrooms left before the last bell. Walk the illustrated i
 - **[Browser arcade](https://slawak.github.io/school-game/play/)** — a small, dependency-free Canvas 2D edition with controls for keyboard, controller, and touch.
 - **[Godot edition](https://slawak.github.io/school-game/godot/)** — a self-contained export that serves its own WebAssembly runtime and game pack.
 - **[Reusable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the two implementations, original artwork, tests and build scripts. The MIT license covers this project's code and illustrations. The distribution includes Godot's license and third-party notices.
-- **[GitHub releases](https://github.com/slawak/school-game/releases)** — download a versioned Web build or editable source ZIP.
+- **[GitHub releases](https://github.com/slawak/school-game/releases)** — download the native Godot game for Linux/Steam Deck, Windows, or macOS, plus the Web build and editable source.
 
 Both editions run gameplay and physics on the player's device. Subject stamps are stored locally, separately for each edition and browser. Private browsing and clearing site data can remove progress. There are no accounts or database credentials to provision. The two editions share the setting and art, with different level geometry, movement tuning and attack timing.
 
@@ -25,9 +25,13 @@ Both editions use the same 1920×1080 pixel-art backgrounds, character sheets wi
 | Jump | Space, hold for height | South face button (A) | Hold Jump |
 | Throw a paper plane | X or J | West face button (X) | Throw |
 | Pause | Escape or P | Start/Menu | Pause |
+| Choose a Pause option | Up/Down, then Space | D-pad or left stick, then A | Tap the option |
+| Toggle fullscreen | F | Pause → Fullscreen on desktop | Pause → Fullscreen |
 | Toggle music and sound | M | North face button (Y) | Pause → Sound |
 
 Sound is on by default and remembers your preference. In a browser, click, tap, or press a keyboard key once to start playback if you're playing on a controller. You can mute it under **Pause → Sound**.
+
+Desktop fullscreen is borderless. The native Pause menu also has **Quit game**. In a browser, use a click, tap, or **F** to enter fullscreen because browsers don't accept a controller button as the required gesture.
 
 Touch controls appear after the first tap, then stay available if you switch to keyboard or controller. In Pause, **Auto** means the game is waiting for the first tap, **On** means it has detected touch input, and **Off** disables the controls. Your preference is saved, and each new session waits for its own first tap before showing the overlay.
 
@@ -49,6 +53,8 @@ Run the commands from the project root in a terminal. On Steam Deck, use **Konso
 | Command | What else you need |
 | --- | --- |
 | `make run`, `make editor` | The **Godot 4 editor**. No export templates needed. |
+| `make run-desktop` | `unzip`. If the local release ZIP needs building, also install the **Godot 4 editor**, its matching template for your OS, and **Python 3**. |
+| `make desktop` | The **Godot 4 editor**, matching **Linux x86-64, Windows x86-64, and macOS export templates**, and **Python 3**. CI uses Godot 4.7.2. |
 | `make web` | The **Godot 4 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
 | `make serve-web` | The Web build requirements, **Python 3** for the local server, and a **WebGL 2** browser to play. |
 | `make serve-arcade`, `make site`, `make serve-site` | **Python 3**. No local Godot installation needed. |
@@ -60,11 +66,29 @@ On Steam Deck, you can install Godot from **Discover**. The Makefile finds `godo
 
 ```sh
 make help         # List all commands
-make run          # Play the native game directly
+make run          # Play the project with the Godot editor binary
+make run-desktop  # Play the packaged release for your OS
 make editor       # Open the Godot project for editing
 ```
 
 Without Make, import `game/project.godot` in Godot 4 and click **Run Project** or press **F5**. Edit `game/main.gd` for gameplay and `game/art.gd` for rendering.
+
+To set startup options for a native run, pass them after `--` when launching the executable, or through `ARGS` with Make:
+
+```sh
+make run-desktop ARGS="--fullscreen --no-sound"
+./after-class-linux-x86_64 -- --fullscreen --no-sound
+```
+
+Choose `--fullscreen` or `--windowed`, `--sound` or `--no-sound`, and `--touch-controls` or `--no-touch-controls`. `--touch-controls` shows the overlay immediately. These overrides apply to the current session without changing saved preferences. If you give both values for an option, the last one wins.
+
+`make run-desktop` uses the ZIP in `build/release/`. If it is missing or out of date, Make exports only the package for your OS. It extracts the ZIP to a temporary directory, runs the bundled executable, then cleans up when the game exits.
+
+### Build the native downloads
+
+Install matching desktop templates in **Editor → Manage Export Templates**, then run `make desktop` to write three release ZIPs under `build/release/`. You can also use **Project → Export → Export Project** with the **Linux**, **Windows Desktop**, or **macOS** preset and select a release export. The downloads include the Godot runtime. Extract the entire ZIP and run the executable or `.app`.
+
+The macOS build supports Intel and Apple Silicon. It is ad-hoc signed but not notarized, so macOS may block it on first launch.
 
 ### Rebuild the artwork and sound
 
@@ -97,9 +121,9 @@ The hosted Godot launcher in `dist/godot/` downloads the engine from the Godot d
 
 The [publish workflow](.github/workflows/publish.yml) runs the full Canvas test matrix, the headless Godot playthrough, and an HTTP smoke test of the packaged site under `/school-game/`. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
-To reproduce the CI build locally with the Web build requirements above, run `make test release-assets`. The site is staged in `build/pages/`, and both ZIPs are in `build/release/`. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
+To reproduce the web checks and archives locally, run `make test release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
-To publish a release, tag a tested commit on `master` with a new `vMAJOR.MINOR.PATCH` version and push the tag. The workflow publishes `after-class-web.zip` and `after-class-source.zip` only after the checks pass. The release does not depend on Pages being enabled.
+To publish a release, tag a tested commit on `master` with a new `vMAJOR.MINOR.PATCH` version and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled.
 
 ```sh
 git tag -a v0.1.1 -m "After Class v0.1.1"
