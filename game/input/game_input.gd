@@ -3,13 +3,10 @@ extends RefCounted
 
 enum Device { KEYBOARD, GAMEPAD, TOUCH }
 
-const ACTIONS: Array[StringName] = [&"left", &"right", &"up", &"down", &"jump", &"throw", &"pause"]
-const BUFFERED: Array[StringName] = [&"jump", &"throw", &"pause"]
-const BUTTONS: Dictionary[StringName, Vector2] = {
-	&"left": Vector2(65, 466), &"right": Vector2(189, 466),
-	&"up": Vector2(127, 417), &"down": Vector2(127, 501),
-	&"jump": Vector2(887, 447), &"throw": Vector2(791, 466),
-}
+const ACTIONS: Array[StringName] = [&"left", &"right", &"up", &"down", &"jump", &"throw", &"special", &"crouch", &"pause", &"stats"]
+const BUFFERED: Array[StringName] = [&"jump", &"throw", &"special", &"up", &"down", &"pause", &"stats"]
+const PLAY_BUTTONS: Array[StringName] = [&"left", &"right", &"up", &"down", &"jump", &"throw", &"special", &"crouch"]
+const STAGE_SIZE := Vector2(960, 540)
 const DIRECTIONS: Dictionary[StringName, Vector2] = {
 	&"left": Vector2.LEFT, &"right": Vector2.RIGHT, &"up": Vector2.UP, &"down": Vector2.DOWN,
 }
@@ -18,11 +15,52 @@ var device := Device.KEYBOARD
 var touch_enabled := true
 var touch_seen := false
 
+var portrait := false
+var display_height := STAGE_SIZE.y
+
 var _held: Dictionary[StringName, bool] = {}
 var _last: Dictionary[StringName, bool] = {}
 var _just: Dictionary[StringName, bool] = {}
 var _pending: Dictionary[StringName, bool] = {}
 var _contacts: Dictionary[int, StringName] = {}
+
+
+func configure_display(output_size: Vector2i) -> void:
+	if output_size.x <= 0 or output_size.y <= 0:
+		return
+	portrait = output_size.y > output_size.x
+	display_height = STAGE_SIZE.x * output_size.y / output_size.x if portrait else STAGE_SIZE.y
+
+
+func stage_offset() -> Vector2:
+	# Leave room for thumbs below the game on an upright phone.
+	return Vector2(0, roundf((display_height - STAGE_SIZE.y) * 0.42))
+
+
+func button_radius(action: StringName) -> float:
+	if action in [&"pause", &"stats"]:
+		return 70.0 if portrait else 43.0
+	return 72.0 if portrait else 46.0
+
+
+func button_center(action: StringName) -> Vector2:
+	var radius := button_radius(action)
+	var margin := 28.0 if portrait else 14.0
+	if action in [&"pause", &"stats"]:
+		var x := margin + radius
+		var y := margin + radius - stage_offset().y
+		return Vector2(x if action == &"pause" else STAGE_SIZE.x - x, y)
+	var bottom := STAGE_SIZE.y + (display_height - stage_offset().y - STAGE_SIZE.y) * 0.78
+	var lower := bottom - margin - radius
+	if action in DIRECTIONS:
+		var spacing := Vector2(radius * 1.94, radius * 1.20)
+		var center := Vector2(margin + radius + spacing.x, lower - spacing.y)
+		return center + DIRECTIONS[action] * spacing
+	var right := STAGE_SIZE.x - margin - radius
+	var step := 2 * radius + (24.0 if portrait else 14.0)
+	var outer := action in [&"jump", &"crouch"]
+	var upper := action in [&"jump", &"special"]
+	return Vector2(right if outer else right - step, lower - step if upper else lower)
 
 
 func observe(event: InputEvent) -> void:
@@ -81,7 +119,7 @@ func touch_mode() -> String:
 
 
 static func button_visible(action: StringName, in_classroom: bool) -> bool:
-	return action not in [&"up", &"down"] if in_classroom else action != &"throw"
+	return in_classroom or action not in [&"throw", &"crouch", &"special"]
 
 
 func has_contact(id: int) -> bool:
@@ -104,7 +142,10 @@ func press(id: int, point: Vector2, in_classroom: bool) -> bool:
 
 func drag(id: int, point: Vector2, in_classroom: bool) -> void:
 	if has_contact(id):
-		_contacts[id] = _hit_button(point, in_classroom)
+		var action := _hit_button(point, in_classroom)
+		if action != _contacts[id] and action in BUFFERED:
+			_pending[action] = true
+		_contacts[id] = action
 
 
 func _hit_button(point: Vector2, in_classroom: bool) -> StringName:
@@ -112,11 +153,11 @@ func _hit_button(point: Vector2, in_classroom: bool) -> StringName:
 		return &""
 	var best := &""
 	var nearest := INF
-	for action in BUTTONS:
+	for action in PLAY_BUTTONS:
 		if not button_visible(action, in_classroom):
 			continue
-		var distance := point.distance_to(BUTTONS[action])
-		var radius := 36.0 if action in DIRECTIONS else 46.0
+		var distance := point.distance_to(button_center(action))
+		var radius := button_radius(action)
 		if distance <= radius and distance < nearest:
 			nearest = distance
 			best = action

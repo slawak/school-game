@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/athletics.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/athletics_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/math.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 2
+reward_type = 2
+weakness = 0
+resistance = 2
+stamp_key = "Athletics"
+subject = "Athletics Gym"
+teacher_name = "Coach Pace"
+door = Vector2(675, 329)
+accent = Color(0.9529, 0.6745, 0.4431, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 5030.0
+teacher_feet = Vector2(4810, 416)
+mid_checkpoint_platform = 6
+arena_platform = 10
+pupil_stations = PackedFloat32Array(1790, 2250, 3372, 4092)
+platforms = Array[Rect2]([Rect2(0, 416, 5030, 144), Rect2(537, 385, 68, 31), Rect2(705, 371, 74, 45), Rect2(985, 361, 90, 55), Rect2(1275, 369, 75, 47), Rect2(1971, 364, 98, 52), Rect2(2520, 374, 119, 42), Rect2(3101, 369, 104, 47), Rect2(3685, 374, 94, 42), Rect2(4287, 372, 134, 44), Rect2(4554, 416, 476, 8)])
+theme = 8
+boss_moves = PackedInt32Array(3, 4, 0)
+attack_names = PackedStringArray("Long jump", "Sprint start", "Relay batons")
+attack_interval = 2.49
+volley_speed = 200.0
+fall_drift = 6.0
+ground_bounce = 10.0

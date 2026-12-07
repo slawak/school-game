@@ -7,17 +7,27 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 0
+reward_type = 1
+weakness = 0
+resistance = 1
 stamp_key = "Music"
 subject = "Music"
 teacher_name = "Maestra Reed"
-door = Vector2(320, 241)
+door = Vector2(465, 277)
 accent = Color(1, 0.780392, 0.513725, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 315, 144), Rect2(389, 385, 190, 175), Rect2(642, 352, 182, 208), Rect2(895, 390, 242, 170), Rect2(1214, 416, 846, 144)])
+world_width = 4740.0
+teacher_feet = Vector2(4520, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1690, 2136, 3261, 3783)
+platforms = Array[Rect2]([Rect2(0, 416, 4740, 144), Rect2(522, 384, 84, 32), Rect2(706, 364, 125, 52), Rect2(1050, 376, 132, 40), Rect2(1864, 370, 98, 46), Rect2(2390, 370, 107, 46), Rect2(2933, 363, 116, 53), Rect2(3475, 369, 94, 47), Rect2(3997, 366, 122, 50), Rect2(4264, 416, 476, 8)])
 theme = 1
-attack_names = PackedStringArray("Staccato notes", "Chord cascade", "Bass wave")
+boss_moves = PackedInt32Array(5, 1, 3)
+attack_names = PackedStringArray("Echo refrain", "Chord cascade", "Bass drum")
 attack_interval = 2.3
 volley_spread = 0.18
 volley_speed = 190.0

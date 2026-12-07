@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/janitor.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/janitor_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/science.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 4
+reward_type = 2
+weakness = 1
+resistance = 2
+stamp_key = "Janitor"
+subject = "Janitor"
+teacher_name = "Mr. Moss"
+door = Vector2(465, 277)
+accent = Color(0.7765, 0.7412, 0.5137, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 4770.0
+teacher_feet = Vector2(4550, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1695, 2141, 3266, 3813)
+platforms = Array[Rect2]([Rect2(0, 416, 4770, 144), Rect2(535, 386, 82, 30), Rect2(717, 372, 98, 44), Rect2(1010, 359, 118, 57), Rect2(1869, 370, 98, 46), Rect2(2395, 370, 107, 46), Rect2(2976, 363, 116, 53), Rect2(3492, 369, 94, 47), Rect2(4027, 366, 122, 50), Rect2(4294, 416, 476, 8)])
+theme = 13
+boss_moves = PackedInt32Array(4, 2, 3)
+attack_names = PackedStringArray("Floor buffer", "Bucket roll", "Plunger slam")
+attack_interval = 2.31
+volley_speed = 200.0
+fall_drift = 8.0
+ground_bounce = 10.0

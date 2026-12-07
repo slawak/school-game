@@ -7,15 +7,25 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 0
+reward_type = 0
+weakness = 2
+resistance = 0
 stamp_key = "Math"
 subject = "Math"
 teacher_name = "Professor Delta"
-door = Vector2(200, 211)
+door = Vector2(255, 225)
 accent = Color(0.560784, 0.827451, 0.678431, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 350, 140), Rect2(425, 394, 215, 164), Rect2(708, 359, 165, 200), Rect2(945, 402, 245, 156), Rect2(1260, 416, 800, 144)])
+world_width = 4640.0
+teacher_feet = Vector2(4420, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1660, 2082, 3172, 3664)
+platforms = Array[Rect2]([Rect2(0, 416, 4640, 144), Rect2(538, 386, 90, 30), Rect2(728, 368, 132, 48), Rect2(1135, 360, 120, 56), Rect2(1822, 376, 98, 40), Rect2(2320, 374, 95, 42), Rect2(2844, 369, 104, 47), Rect2(3371, 374, 94, 42), Rect2(3897, 372, 110, 44), Rect2(4164, 416, 476, 8)])
 theme = 0
-attack_names = PackedStringArray("Equation volley", "Falling fractions", "Sine wave")
+boss_moves = PackedInt32Array(0, 2, 6)
+attack_names = PackedStringArray("Equation volley", "Sine wave", "Coordinate lock")
 ground_bounce = 20.0

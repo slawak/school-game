@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/headmaster.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/headmaster_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/literature.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 3
+reward_type = 1
+weakness = 0
+resistance = 1
+stamp_key = "Headmaster"
+subject = "Headmaster"
+teacher_name = "Dr. Bell"
+door = Vector2(715, 339)
+accent = Color(0.7922, 0.7020, 0.8784, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 4890.0
+teacher_feet = Vector2(4670, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1760, 2227, 3317, 3914)
+platforms = Array[Rect2]([Rect2(0, 416, 4890, 144), Rect2(561, 382, 104, 34), Rect2(765, 359, 170, 57), Rect2(1150, 362, 123, 54), Rect2(1944, 376, 98, 40), Rect2(2465, 374, 95, 42), Rect2(3027, 369, 104, 47), Rect2(3568, 374, 94, 42), Rect2(4147, 372, 110, 44), Rect2(4414, 416, 476, 8)])
+theme = 12
+boss_moves = PackedInt32Array(6, 2, 3)
+attack_names = PackedStringArray("Roll call", "Bell wave", "Final bell")
+attack_interval = 2.35
+volley_speed = 192.0
+fall_drift = 6.0
+ground_bounce = 8.0

@@ -122,3 +122,8 @@ if __name__ == "__main__":
         sheet=Image.new("RGBA",(FRAME_WIDTH*3,FRAME_HEIGHT))
         for step in range(3): sheet.paste(person(teacher,course,step),(FRAME_WIDTH*step,0))
         save_art(sheet,name+".png")
+    from facility_art import ROOMS, draw_actor
+    for facility in ROOMS:
+        draw_actor(facility)
+    from pupil_art import draw_pupils
+    draw_pupils()

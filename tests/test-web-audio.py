@@ -50,7 +50,8 @@ def check_music(page, url):
     # Godot removes the boot overlay once the engine has started.
     page.locator("#status").wait_for(state="detached", timeout=30_000)
     assert page.evaluate("musicProbe.starts") == 0, "Music started without an input gesture"
-    page.locator("#canvas").click(position={"x": 40, "y": 40})
+    # Unlock audio away from the top-corner menus and the classroom doors.
+    page.locator("#canvas").click(position={"x": 600, "y": 110})
     expect_music(page, 1, 0, 5, "Hall music without input")
 
     page.keyboard.press("p")

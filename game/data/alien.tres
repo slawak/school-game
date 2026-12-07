@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/alien.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/alien_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/literature.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 5
+reward_type = 0
+weakness = 2
+resistance = 0
+is_alien = true
+stamp_key = "AlienCore"
+subject = "Attic"
+teacher_name = "The Alien Core"
+door = Vector2(465, 277)
+accent = Color(0.6706, 0.9490, 0.8549, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 5100.0
+teacher_feet = Vector2(4880, 416)
+mid_checkpoint_platform = 6
+arena_platform = 10
+pupil_stations = PackedFloat32Array(1820, 2290, 3450, 4162)
+platforms = Array[Rect2]([Rect2(0, 416, 5100, 144), Rect2(562, 377, 123, 39), Rect2(785, 362, 88, 54), Rect2(963, 350, 105, 66), Rect2(1300, 366, 85, 50), Rect2(2006, 364, 98, 52), Rect2(2560, 366, 119, 50), Rect2(3160, 357, 128, 59), Rect2(3759, 364, 94, 52), Rect2(4357, 360, 134, 56), Rect2(4624, 416, 476, 8)])
+theme = 14
+boss_moves = PackedInt32Array(3, 5, 6)
+attack_names = PackedStringArray("Gravity well", "Orbital ring", "Tractor beam")
+attack_interval = 2.28
+volley_speed = 208.0
+fall_drift = 10.0
+ground_bounce = 12.0

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/canteen.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/canteen_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/french.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 3
+reward_type = 0
+weakness = 2
+resistance = 0
+stamp_key = "Canteen"
+subject = "Canteen"
+teacher_name = "Chef Bruno"
+door = Vector2(550, 298)
+accent = Color(0.9922, 0.6784, 0.4667, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 4800.0
+teacher_feet = Vector2(4580, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1700, 2140, 3319, 3862)
+platforms = Array[Rect2]([Rect2(0, 416, 4800, 144), Rect2(528, 386, 150, 30), Rect2(778, 371, 152, 45), Rect2(1064, 362, 164, 54), Rect2(1871, 364, 98, 52), Rect2(2410, 362, 119, 54), Rect2(2953, 351, 140, 65), Rect2(3543, 359, 94, 57), Rect2(4057, 354, 134, 62), Rect2(4324, 416, 476, 8)])
+theme = 11
+boss_moves = PackedInt32Array(3, 1, 5)
+attack_names = PackedStringArray("Tray slam", "Falling toast", "Flying saucer")
+attack_interval = 2.39
+volley_speed = 184.0
+fall_drift = 12.0
+ground_bounce = 6.0

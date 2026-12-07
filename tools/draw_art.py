@@ -54,15 +54,6 @@ def hall():
         d.polygon([p(x1,z,bt),p(x2,z,bt),p(x2,z,tp),p(x1,z,tp)],fill=color)
     def face(x,z1,z2,bt,tp,color):
         d.polygon([p(x,z1,bt),p(x,z2,bt),p(x,z2,tp),p(x,z1,tp)],fill=color)
-    def label(x,z,h,text,size,color):
-        ft=font(size)
-        # Render the lettering in the wall plane.
-        tex=Image.new("RGBA",(round(ft.getlength(text))+5*SCALE,(size+5)*SCALE))
-        PixelDraw(tex,SCALE).text((1,-1),text,font=ft,fill=color)
-        x0,y0=p(x,z,h)
-        for sx in range(tex.width):
-            col=tex.crop((sx,0,sx+1,tex.height))
-            im.paste(col,(x0*SCALE+sx,y0*SCALE+int(sx*.247)),col)
     low,high=110,875
     depth=139
     d.polygon([(x+14,y+13) for x,y in [p(low,0),p(high,0),p(high,depth),p(low,depth)]],fill="#172632")
@@ -103,34 +94,7 @@ def hall():
         face(low+5,z-8,z+8,70,118,"#e9d8a2")
         face(low+5,z-8,z+8,92,95,"#849c91")
         face(low+5,z-13,z+14,60,64,"#e1d6b8")
-    # Interior doors. Room numbers on enamel plates, subjects printed on transoms.
-    courses = (
-        ("MATH", "#57897f", "#d4e5ac"), ("MUSIC", "#ad7350", "#ffce8b"),
-        ("LITERATURE", "#816e8e", "#e8c6e7"), ("NaWi", "#638648", "#d9ecaa"),
-        ("FRANZÖSISCH", "#b87799", "#ffd1e1"), ("DEUTSCH", "#ac534c", "#ffc0a2"),
-    )
-    # Door centers match the corridor positions in game/data/*.tres.
-    for i,(subject,accent,highlight) in enumerate(courses):
-        cx = 200 + i * 120
-        num = str(101 + i)
-        tile(cx-28,cx+34,0,18,"#838c7f")
-        panel(cx-35,cx+38,0,118,"#485951")
-        panel(cx-32,cx+34,1,115,"#e0cba6")
-        panel(cx-28,cx+29,1,111,"#34464b")
-        panel(cx-25,cx+25,3,106,accent)
-        panel(cx-19,cx+15,57,99,"#394b4f")
-        panel(cx-16,cx+12,61,95,"#aab5a4")
-        panel(cx-14,cx+9,64,92,"#d2d3ab")
-        panel(cx-12,cx-7,65,91,highlight)
-        panel(cx-18,cx+18,10,40,"#506461")
-        panel(cx-15,cx+15,13,37,accent)
-        panel(cx+16,cx+20,42,52,"#edcc88")
-        panel(cx-44,cx+43,117,138,"#455b58")
-        panel(cx-42,cx+40,119,135,"#253d41")
-        label(cx-int(font(12).getlength(subject)/(2*SCALE)),0,134,subject,12,"#fff2c8")
-        panel(cx+40,cx+64,75,92,"#c3ba9a")
-        label(cx+42,0,90,num,10,"#48575a")
-    # Narrow wall lights fit between the six doors and color the floor tiles.
+    # Door artwork and locks are painted at runtime from the current floor.
     for cx in [140,260,380,500,620,740,860]:
         panel(cx-10,cx+11,97,131,"#6f766b")
         panel(cx-8,cx+9,99,129,"#f1deb2")
@@ -347,3 +311,6 @@ if __name__=="__main__":
     hall()
     for subject in range(len(CLASSROOMS)):
         classroom(subject)
+    from facility_art import ROOMS, draw_room
+    for facility in ROOMS:
+        draw_room(facility)

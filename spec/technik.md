@@ -2,8 +2,8 @@
 
 ## T-01 Laufzeit und Szenen
 
-- Ein Godot-4.7-Projekt in GDScript mit gemeinsamem Spielcode für Desktop und Browser. Die CI installiert Godot 4.7.2. Das Projekt verwendet den GL-Compatibility-Renderer, eine logische Ansichtsgröße von 960 × 540 bei beibehaltenem Seitenverhältnis und 60 Physik-Ticks pro Sekunde.
-- [main.tscn](../game/main.tscn) ist die Startszene. Sie enthält Flur, eine wiederverwendete Klassenzimmerszene, Eingaberouter, HUD, Pausenmenü und Sound. [main.gd](../game/main.gd) koordiniert `CORRIDOR` und `CLASSROOM`. Pause ist ein separater Zustand für Eingabe und Aktualisierung. Der Schulabschluss ist eine zeitlich begrenzte HUD-Meldung im Flur.
+- Ein Godot-4.7-Projekt in GDScript mit gemeinsamem Spielcode für Desktop und Browser. Die CI installiert Godot 4.7.2. Das Projekt verwendet den GL-Compatibility-Renderer, ein logisches Spielfeld von 960 × 540 und 60 Physik-Ticks pro Sekunde. Im Hochformat bleibt das Spielfeld vollständig sichtbar. Die Tasten nutzen die zusätzliche Höhe unter dem Spielfeld.
+- [main.tscn](../game/main.tscn) ist die Startszene. Sie enthält Flur, eine wiederverwendete Klassenzimmerszene, Eingaberouter, HUD, Pausenmenü und Sound. [main.gd](../game/main.gd) koordiniert `CORRIDOR` und `CLASSROOM`. Pause ist ein separater Zustand für Eingabe und Aktualisierung. Das Ende wird im Flur und im Fortschrittsbericht angezeigt.
 - Der Export `rooms` in der Hauptszene ist die geordnete Liste der Raumressourcen. Das Schema [classroom_data.gd](../game/data/classroom_data.gd) verknüpft Tür, Stempelschlüssel, Fach, Lehrkraft, Medien, Plattformen, Start- und Arenapositionen und Angriffsparameter.
 - Die Klassenzimmerszene baut statische Rechteckkollisionen aus den Raumdaten. Die Spielfigur ist ein `CharacterBody2D`. Lehrkraft und Projektile halten ihren Zustand als GDScript-Objekte, Treffer werden in der Klassenzimmerlogik geprüft. Die separate Ansicht zeichnet die Szene mit horizontalem Kameraoffset und Parallax-Hintergrund.
 
@@ -24,10 +24,12 @@ Das Spiel benötigt keine Konten und keine serverseitige Spiellogik. [preference
 | Abschnitt | Schlüssel | Standard ohne Speicherwert |
 | --- | --- | --- |
 | `stamps` | Der unveränderte `stamp_key` je Fach | Kein Stempel |
+| `campaign` | `floor`, `equipped` | Erste offene Etage; erste freigeschaltete Kraft |
+| `stats` | `pupils_cured`, `retries`, `specials_used` | Jeweils 0 |
 | `audio` | `enabled` | An |
 | `input` | `touch_overlay` | Aktiviert, Overlay erst nach der ersten Berührung sichtbar |
 
-Der sichtbare Fachname kann sich ändern, ohne den Stempel zu verlieren. Eine Änderung am `stamp_key` erfordert dagegen eine Entscheidung über bestehende Speicherstände. Checkpoints, Kampfzustand und Vollbildstatus werden nicht gespeichert.
+Die Ränge werden aus den eindeutigen Stempeln der geheilten Raumleitungen berechnet. Vorhandene Stempel zählen auch dann, wenn ihr Raum jenseits der ersten offenen Tür liegt. Nur die nächste offene Tür bewegt die Kampagne weiter. Der sichtbare Fachname kann sich ändern, ohne den Stempel zu verlieren. Eine Änderung am `stamp_key` erfordert dagegen eine Entscheidung über bestehende Speicherstände. Checkpoints, Kampfzustand und Vollbildstatus werden nicht gespeichert.
 
 Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `--sound` oder `--no-sound` und `--touch-controls` oder `--no-touch-controls` setzen. Sie überschreiben beim Start nur den Wert für diese Sitzung und lassen die gespeicherten Werte unverändert. Bei gegensätzlichen Optionen gewinnt die letzte. Explizites `--touch-controls` zeigt das Overlay sofort.
 
@@ -54,12 +56,13 @@ Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der We
 ## T-04 Tests
 
 - `make test` startet einen Headless-Durchlauf. Der Testtreiber geht die konfigurierte Raumliste durch und wechselt von Raum zu Raum zwischen Tastatur, Touch und Gamepad.
-- `make test-matrix` startet je Eingabemethode einen Durchlauf durch alle konfigurierten Räume. Bei sechs Räumen ergibt das 18 Kombinationen. Der Treiber sendet normale Eingaben und prüft unter anderem Medien, Pause, Touch-Sichtbarkeit, Bewegung beim Springen, mindestens zwei Angriffsarten und verdiente Stempel. Spielerspeicher werden im QA-Modus nicht gelesen oder geschrieben.
+- `make test-matrix` startet je Eingabemethode einen Durchlauf durch alle konfigurierten Räume. Bei 15 Räumen ergibt das 45 Kombinationen. Der Treiber sendet normale Eingaben und prüft unter anderem Medien, Pause, Touch-Sichtbarkeit, Bewegung beim Springen, mindestens zwei Angriffsarten und verdiente Stempel. Spielerspeicher werden im QA-Modus nicht gelesen oder geschrieben.
 - `make test-pages` prüft die aufgebaute Site per HTTP unter `/school-game/`, einschließlich WebAssembly-Laufzeit, Spielpaket und Quell-ZIP.
 - `make test-web-audio` startet denselben Web-Export mit Playwright in Chromium. Der Test zählt die Wiedergabestarts der Flurmusik nach einer ersten Geste und prüft, dass sie nicht ohne Zustandswechsel neu startet. Er prüft auch Pause, Fortsetzen und Ton aus/an.
+- `make test-web-touch` prüft den Export in Chromium im Hoch- und Querformat. Der Test drückt mit zwei Fingern neben die Tastenmitte und kontrolliert unter anderem, dass das Loslassen von Springen die Bewegung nicht beendet.
 - `make test-steam` prüft das Entpacken sowie das Hinzufügen, Aktualisieren und Entfernen von Verknüpfungen mit einem temporären Steam-Profil.
 - Für Änderungen an Bedienung, Ton oder Darstellung ergänzt ein manueller Test im Desktop- oder Browser-Build die Headless-Prüfungen. Für Touch und Gamepad gehört dazu ein Lauf mit dem betreffenden Eingabegerät.
 
-Für die erste Spec-Fassung wurde der Sechs-Räume-Stand mit Godot 4.7.2 headless geprüft. Alle 18 Kombinationen aus Raum und Eingabemethode bestanden `make test-matrix`.
+Die Kampagnentests verwenden isolierte Spielstände, damit Neustart, Abbruch, Schließen und Wiederöffnen des Fortschrittsberichts sowie die Übernahme älterer Stempel gezielt geprüft werden können.
 
 Testquellen sind [playthrough.gd](../game/qa/playthrough.gd), [run-godot-test.sh](../tests/run-godot-test.sh) und [test-pages.py](../tests/test-pages.py).

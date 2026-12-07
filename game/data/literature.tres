@@ -7,17 +7,27 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 0
+reward_type = 1
+weakness = 2
+resistance = 1
 stamp_key = "Literature"
 subject = "Literature"
 teacher_name = "Ms. Quill"
-door = Vector2(440, 271)
+door = Vector2(675, 329)
 accent = Color(0.847059, 0.721569, 0.894118, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 330, 144), Rect2(399, 397, 170, 163), Rect2(640, 350, 192, 210), Rect2(902, 382, 222, 178), Rect2(1200, 416, 860, 144)])
+world_width = 4820.0
+teacher_feet = Vector2(4600, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1720, 2170, 3330, 3882)
+platforms = Array[Rect2]([Rect2(0, 416, 4820, 144), Rect2(572, 376, 160, 40), Rect2(832, 360, 100, 56), Rect2(1110, 366, 184, 50), Rect2(1896, 364, 98, 52), Rect2(2440, 366, 119, 50), Rect2(3002, 357, 128, 59), Rect2(3559, 364, 94, 52), Rect2(4077, 360, 134, 56), Rect2(4344, 416, 476, 8)])
 theme = 2
-attack_names = PackedStringArray("Flying books", "Falling footnotes", "Rolling scroll")
+boss_moves = PackedInt32Array(5, 1, 2)
+attack_names = PackedStringArray("Returning volume", "Falling footnotes", "Rolling scroll")
 volley_spread = 0.2
 volley_speed = 210.0
 volley_gravity = 14.0

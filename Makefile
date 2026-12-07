@@ -38,7 +38,7 @@ STEAM_ARGS = --exe "build/steam/$(STEAM_PLATFORM)/$(RUN_EXE)" \
              --steam-root "$(STEAM_ROOT)" --steam-user-id "$(STEAM_USER_ID)"
 
 .PHONY: help run run-desktop editor web wasm serve-web site serve-site pages release-assets desktop assets import \
-        steam-add steam-remove test test-godot test-pages test-web-audio test-matrix test-steam
+        steam-add steam-remove test test-godot test-pages test-web-audio test-web-touch test-matrix test-steam
 
 help:
 	@printf '%s\n' \
@@ -54,6 +54,7 @@ help:
 	  'make pages        Stage the self-contained GitHub Pages site in build/pages/' \
 	  'make test-pages   Build and smoke-test the staged site under /school-game/' \
 	  'make test-web-audio  Check music playback in the staged site using Chromium' \
+	  'make test-web-touch  Play the Web export with two fingers at three phone sizes' \
 	  'make release-assets  Smoke-test the site and write Web and source ZIPs' \
 	  'make desktop      Export Linux, Windows and macOS ZIPs to build/release/' \
 	  'make assets       Rebuild the HD pixel art and original soundtrack' \
@@ -126,6 +127,9 @@ test-pages: pages
 
 test-web-audio: pages
 	"$(PYTHON)" tests/test-web-audio.py "$(PAGES_DIR)"
+
+test-web-touch: pages
+	"$(PYTHON)" tests/test-web-touch.py "$(PAGES_DIR)"
 
 test-steam:
 	"$(PYTHON)" tests/test-steam.py

@@ -7,17 +7,27 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 1
+reward_type = 1
+weakness = 0
+resistance = 1
 stamp_key = "German"
 subject = "Deutsch"
 teacher_name = "Herr Feder"
-door = Vector2(800, 360)
+door = Vector2(675, 329)
 accent = Color(1, 0.47, 0.42, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 325, 144), Rect2(402, 393, 173, 167), Rect2(649, 356, 216, 204), Rect2(935, 402, 207, 158), Rect2(1220, 416, 840, 144)])
+world_width = 4810.0
+teacher_feet = Vector2(4590, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1745, 2150, 3291, 3872)
+platforms = Array[Rect2]([Rect2(0, 416, 4810, 144), Rect2(551, 376, 137, 40), Rect2(788, 360, 156, 56), Rect2(1068, 371, 90, 45), Rect2(1898, 364, 98, 52), Rect2(2420, 370, 119, 46), Rect2(2944, 363, 116, 53), Rect2(3534, 369, 94, 47), Rect2(4067, 366, 134, 50), Rect2(4334, 416, 476, 8)])
 theme = 5
-attack_names = PackedStringArray("Buchstabenwurf", "Umlautregen", "Rollende Buchstaben")
+boss_moves = PackedInt32Array(5, 2, 6)
+attack_names = PackedStringArray("Echo syllable", "Rollende Buchstaben", "Leselampe")
 attack_interval = 2.3
 volley_spread = 0.19
 volley_speed = 206.0

@@ -7,17 +7,27 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 1
+reward_type = 0
+weakness = 1
+resistance = 0
 stamp_key = "Science"
 subject = "NaWi"
 teacher_name = "Herr Fossil"
-door = Vector2(560, 300)
+door = Vector2(255, 225)
 accent = Color(0.65, 0.88, 0.41, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 322, 144), Rect2(396, 375, 194, 185), Rect2(655, 395, 178, 165), Rect2(905, 354, 224, 206), Rect2(1206, 416, 854, 144)])
+world_width = 4830.0
+teacher_feet = Vector2(4610, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1705, 2162, 3309, 3854)
+platforms = Array[Rect2]([Rect2(0, 416, 4830, 144), Rect2(516, 375, 115, 41), Rect2(740, 361, 96, 55), Rect2(982, 354, 146, 62), Rect2(1884, 376, 98, 40), Rect2(2400, 362, 95, 54), Rect2(2981, 351, 140, 65), Rect2(3534, 359, 94, 57), Rect2(4087, 354, 110, 62), Rect2(4354, 416, 476, 8)])
 theme = 3
-attack_names = PackedStringArray("Knochenwurf", "Knochenregen", "Hüpfende Knochen")
+boss_moves = PackedInt32Array(3, 6, 0)
+attack_names = PackedStringArray("Fossil impact", "Lab scanner", "Knochenwurf")
 attack_interval = 2.45
 volley_speed = 194.0
 volley_gravity = 16.0

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/team_sports.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/team_sports_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/music.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 2
+reward_type = 2
+weakness = 1
+resistance = 2
+stamp_key = "TeamSports"
+subject = "Team Sports Gym"
+teacher_name = "Coach Pass"
+door = Vector2(465, 277)
+accent = Color(0.4353, 0.8196, 0.6784, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 4970.0
+teacher_feet = Vector2(4750, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1750, 2236, 3399, 4013)
+platforms = Array[Rect2]([Rect2(0, 416, 4970, 144), Rect2(572, 384, 77, 32), Rect2(749, 356, 140, 60), Rect2(1200, 364, 95, 52), Rect2(1944, 370, 98, 46), Rect2(2490, 362, 107, 54), Rect2(3052, 351, 140, 65), Rect2(3659, 359, 94, 57), Rect2(4227, 354, 122, 62), Rect2(4494, 416, 476, 8)])
+theme = 7
+boss_moves = PackedInt32Array(4, 5, 2)
+attack_names = PackedStringArray("Fast break", "Return pass", "Sideline pass")
+attack_interval = 2.52
+volley_speed = 192.0
+fall_drift = 12.0
+ground_bounce = 8.0

@@ -1,17 +1,19 @@
 # After Class
 
-A student has six classrooms left before the last bell. Walk the illustrated isometric corridor, pick a subject, jump the gaps in its side-scrolling classroom, then dodge the teacher’s attacks and throw pencils to earn a class stamp. All six rooms are open from the start. Revisit them in any order.
+Aliens in the attic have infected the school. Trace their signal through 15 rooms, cure classmates and recover the staff's abilities. The last encounter is with the aliens themselves.
 
-## Play
+To play locally, extract the Web ZIP into an empty folder and run `python3 -m http.server 8000 --bind 127.0.0.1` there. Open **http://127.0.0.1:8000/**. Python serves static files. The browser runs the game and saves progress. To serve an editable checkout, run `make serve-site` with Godot and its matching Web export templates installed.
 
-**[Play After Class in your browser](https://slawak.github.io/school-game/)**. The browser build needs WebGL 2 and WebAssembly. It runs the same Godot project as the desktop downloads.
+## Published upstream game
+
+The [upstream GitHub Pages site](https://slawak.github.io/school-game/) follows the published master branch. The game runs in a browser with WebGL 2 and WebAssembly.
 
 - **[Desktop and Web downloads](https://github.com/slawak/school-game/releases)** — Linux/Steam Deck, Windows, macOS, and a self-contained browser export.
-- **[Editable source](https://slawak.github.io/school-game/after-class-source.zip)** — includes the Godot project, original artwork, tests, and build scripts.
+- **[Published upstream source](https://slawak.github.io/school-game/after-class-source.zip)** — the version deployed from master.
 
 Stamps and preferences are stored locally on the device or in the browser. Private browsing and clearing site data can remove progress. There are no accounts or server-side game logic.
 
-The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The corridor and each classroom have their own music, with ten cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
+The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The new spaces have their own scenery and characters. The score reuses the school’s existing looping themes, with ten cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
 
 ## Controls
 
@@ -22,7 +24,11 @@ The project includes original 1920×1080 pixel-art backgrounds, character sheets
 | Move in class | Left/right arrows or A/D | Left stick or D-pad | Hold left/right |
 | Jump | Space, hold for height | South face button (A) | Hold Jump |
 | Throw a pencil | X or J | West face button (X) | Throw |
-| Pause | Escape or P | Start/Menu | Pause |
+| Hold crouch | C | East face button (B) | Hold Duck |
+| Cycle unlocked special | Up/Down or W/S in class | Stick or D-pad up/down | Up/Down |
+| Use special | V | Right shoulder (RB) | Special |
+| Pause and restart | Escape or P | Start/Menu | ▶ Start, upper left |
+| Progress and statistics | Tab | Back/Select | Menu, upper right |
 | Choose a Pause option | Up/Down, then Space | D-pad or left stick, then A | Tap the option |
 | Toggle fullscreen | F | Pause → Fullscreen on desktop | Pause → Fullscreen |
 | Toggle music and sound | M | North face button (Y) | Pause → Sound |
@@ -34,14 +40,49 @@ The Pause menu shows the game version beneath **RECESS**.
 
 Touch controls appear after the first tap, then stay available if you switch to keyboard or controller. In Pause, **Auto** means the game is waiting for the first tap, **On** means it has detected touch input, and **Off** disables the controls. Your preference is saved, and each new session waits for its own first tap before showing the overlay.
 
-For a quick two-thumb test, hold Right with one thumb, press Jump with the other, then release Jump while holding Right. The student should keep running. Landscape gives the widest view of a classroom. Press a button on your gamepad while the game is focused so the browser can discover it.
+For a quick two-thumb test, hold Right with one thumb, press Jump with the other, then release Jump while holding Right. The student should keep running. On an 844 × 390 landscape viewport, the movement and action buttons are about 66 CSS pixels across. On a 390 × 844 portrait viewport, they are about 59 CSS pixels across and sit below the playfield. Press a button on your gamepad while the game is focused so the browser can discover it.
 
 ## The player's loop
 
-1. **Corridor.** Move beside a named door and enter. The view switches from an isometric walk to a side-scrolling platformer.
-2. **Classroom.** Short and long jumps clear different distances. Cross gaps and reach a checkpoint before challenging the teacher.
-3. **Teacher.** Read the attack pattern, dodge, face the teacher and throw pencils. Math uses equations, Music uses notes and beats, and Literature uses books and falling pages. In NaWi (science), watch out for bones. In Französisch (French), dodge miniature Eiffel Towers. In Deutsch (German), look out for flying letters.
-4. **Report card.** Winning records that subject's stamp and returns you to the corridor. Six different stamps finish the school day with a brief notice that doesn't interrupt play.
+1. **Choose the open door.** The corridor marks completed, available and locked rooms. New rooms open in order; cleared rooms can be revisited. Take the stairs after clearing the whole floor.
+2. **Find the pupils.** Each room opens with a safe stretch of furniture to climb. Move past the entry screen to encounter athletes who charge, science pupils who throw vials, musicians who send notes, and actors who dash. Ages affect size and stamina. Every room has a continuous floor.
+3. **Face the carrier twice.** Read the boss's cue, dodge the attack and strike during recovery. The boss escapes at the midpoint. Follow them past the second pupil group and watch for a different opening move in the final fight. The second victory cures a human carrier or, in the attic, defeats the invaders.
+4. **Build the student's abilities.** The first human clear awards one rank in Science (antidote mist), Arts & humanities (resonance chord) or Sports (relay ball). First ranks unlock powers. Weak and resistant affinities apply to specials; even a resisted hit against a shield deals damage. Replaying a room cannot duplicate its reward.
+
+| Station | Required rooms, in order |
+| --- | --- |
+| School I | Math, Music, Literature |
+| School II | NaWi, French, German |
+| Activity floor | Aula, team sports, athletics |
+| Administration | Secretary, infirmary, canteen, headmaster |
+| Cellar | Janitor |
+| Attic | Alien Core |
+
+### Reading the boss
+
+Each room has three named moves. The midpoint opens with the first move and the final fight opens with the third. For example, Professor Delta introduces the duckable Equation volley, then opens the rematch with Coordinate lock.
+
+| What you see | How to dodge | Where to try it |
+| --- | --- | --- |
+| The boss leaps toward a marked landing spot. Two low waves travel outward on impact. | Jump as the wave reaches you. | Music’s Bass drum, the canteen’s Tray slam, the aliens’ Gravity well |
+| The boss marks a lane, lowers their body and rushes along the floor. | Jump over the moving boss or get above the lane on furniture. | Team Sports’ Fast break, the janitor’s Floor buffer |
+| A projectile passes low, turns around, and comes back head-high. | Jump the outbound pass, then duck the return. | Literature’s Returning volume, Music’s Echo refrain |
+| A narrow column marks your position and locks before it fires. | Step out of the marked strip. | Math’s Coordinate lock, the Aula spotlight, the aliens’ Tractor beam |
+
+The other three moves are high volleys, falling projectiles, and ground sweeps. The shield drops during recovery, giving you time to counterattack.
+
+**Old saves.** The six original stamp identifiers still count, including stamps earned out of order. Ranks are reconstructed from those stamps. The first missing room determines the frontier. On a previously completed six-room save the next room is the Aula. The report shows progress, power ranks, pupil cures, retries and special casts. Restart requires confirmation and clears campaign records while preserving sound and touch preferences.
+
+### What changed after playtesting
+
+| What the player could do or miss | Change in this campaign |
+| --- | --- |
+| Walk straight into any of the six old rooms | Only the next uncleared room opens. Cleared rooms remain available for practice. |
+| Fall through gaps between sections | All 15 rooms have a continuous floor. Chairs, desks and other furniture provide height and cover. |
+| Finish a room by beating a stationary teacher once | A moving carrier retreats at the midpoint. The stamp and power rank arrive only after the final encounter. |
+| Stand at the entrance and cure distant pupils with pencils | Pencils travel about 332 pixels and stop at raised furniture. Crossing the room changes which targets are in reach. |
+| Miss why an attack did little damage | The encounter header names the boss's weakness and resistance. A shield and dodge instruction precede the attack, and the recovery prompt marks the opening. Weak specials deal 1.65× damage, resisted specials 0.60×, and shielding multiplies either by 0.25. |
+| Trigger the ending again by replaying a cleared room | The ending notice follows the first attic victory. Replays can add pupil cures to statistics while leaving stamps and ranks unchanged. |
 
 ## Run or modify the source
 
@@ -124,7 +165,7 @@ Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with 
 | World rendering, music, and the interface | `game/art/`, `game/classroom/classroom_view.gd`, `game/audio/sound.gd`, and `game/ui/` |
 | Controls and saves | Godot's Project Settings → Input Map, `game/input/`, and `game/data/preferences.gd` |
 
-To add a classroom, duplicate a `.tres` in `game/data/` and add it to **Rooms** on the root node of `main.tscn`. Give it a unique **Stamp Key** (existing keys are save identifiers), position its door on the corridor background, then set the platform layout, checkpoint indices, background, teacher sheet, and score. Wider rooms can set their world width and move the teacher and student spawn in the same resource. The three attack names match the volley, falling shot, and ground shot in that order. Tune those attacks in the resource or add a new behavior in `teacher.gd` and a matching look in `art/projectile_art.gd`. Placement beyond the existing stage also means updating the corridor background or bounds. The root scene listens for classroom signals, so adding a room with the existing mechanics doesn't require changing `main.gd`.
+To add a room, duplicate a `.tres` from `game/data/` and insert it in the root scene's ordered Rooms list. Assign a unique stable stamp key, a floor index and a door position on that floor. Set its weakness, resistance, reward, theme and artwork. Place four pupil stations along a continuous floor with raised furnishings, and keep both checkpoints clear. Pair three entries in `boss_moves` with three captions in `attack_names`, in the same order. Only human room clears grant ranks.
 
 ### Build and serve the WebAssembly edition
 
@@ -146,7 +187,7 @@ make serve-site  # Build and preview the staged site
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 18 classroom and input combinations, an HTTP smoke test of the packaged site under `/school-game/`, and a Chromium test of Web audio. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 45 room/input combinations, an HTTP smoke test of the packaged site under `/school-game/`, and a Chromium test of Web audio. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
@@ -159,10 +200,13 @@ git push origin v0.1.1
 
 ## Tests
 
-- `make test` clears all six classrooms, rotating between keyboard, multitouch, and gamepad input.
+- `make test` clears all 15 rooms, rotating between keyboard, multitouch, and gamepad input.
 - `make test-matrix` clears every classroom with each of the three input methods.
 - `make test-pages` serves the staged site under `/school-game/` and checks the WebAssembly runtime, Godot game pack, and source download.
 - `make test-web-audio` runs the staged game in headless Chromium and checks that hall music starts once after a click, keeps playing without restarting, and responds to pause and mute. In a Python virtual environment, install the test dependencies with `python -m pip install -r tests/requirements-web.txt` and the browser with `python -m playwright install --no-shell chromium`. Run Make with the same Python environment.
+- `make test-web-touch` plays the exported game in Chromium at two landscape phone sizes and one portrait size. It taps away from the button centers, checks a simultaneous move and jump, releases one finger, and throws while moving. It uses the same browser test environment as the audio check.
 - `make test-steam` checks shortcut creation, updates, removal and package extraction with a temporary Steam profile.
 
-The driver in `game/qa/playthrough.gd` uses normal input and observes the game without setting positions or health. It checks pause navigation, the touch overlay, media imports, jumping while moving, and at least two attacks per teacher before earning stamps. The headless tests isolate player saves. Use a phone or Steam Deck for physical controls, rendering, sound, and frame-pacing checks.
+For a fast edit–play loop, change one room resource or script, run `make run` and enter the room from an existing save. Run `make test` before rebuilding the Web edition. Use `make test-matrix` after changing inputs or progression. The headless tests isolate player saves.
+
+The driver in `game/qa/playthrough.gd` sends normal input without setting player positions or health. It follows doors and stairs, fights both encounters and checks the resulting stamps. The mixed run also dodges actual projectiles and replays a room. The save fixture tests legacy stamps and confirmed reset. Native input simulation and Chromium touch emulation cover action wiring; a physical phone or Steam Deck is still needed to judge thumb reach and frame pacing.

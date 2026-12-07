@@ -9,7 +9,7 @@ Diese Spec beschreibt den Stand des lokalen Projekts als Ausgangspunkt für die 
 | [Räume](raeume.md) | Flur, Türen, Raumlayouts, Lehrkräfte, Angriffe und Medienstatus |
 | [Technik](technik.md) | Godot-Aufbau, Zuständigkeiten, Speicherstand, Builds und Tests |
 
-Die Hauptszene enthält **sechs Fächer**. Ihre Türen, Lehrkräfte, Plattformwege und Angriffsmuster stehen im Raumkatalog. Der Abschluss verlangt je einen Stempel aus allen sechs Fächern.
+Die Kampagne führt in fester Reihenfolge durch 15 Räume auf sechs Stationen. Die ursprünglichen sechs Fächer liegen auf den ersten beiden Etagen. Raumkatalog, Freischaltungen, Eingaben und Speicherregeln gelten für denselben Godot-Build auf Desktop und im Browser.
 
 ## Änderungen direkt in der Spec vorgeben
 

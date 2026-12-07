@@ -9,7 +9,8 @@ const LETTERS := ["A", "Ö", "Z"]
 
 
 static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, projectile: Projectile, t: float) -> void:
-	var kind := projectile.kind
+	# A returning item uses its own subject's throwing sprite on both legs.
+	var kind := Projectile.Kind.VOLLEY if projectile.kind == Projectile.Kind.RETURNING else projectile.kind
 	if kind == Projectile.Kind.PENCIL:
 		n.draw_set_transform(pos, 0, Vector2(signf(projectile.velocity.x), 1))
 		_pencil(n)
@@ -73,6 +74,9 @@ static func shot(n: CanvasItem, pos: Vector2, data: ClassroomData, projectile: P
 			ClassroomData.ProjectileStyle.GERMAN:
 				n.draw_set_transform(pos,turn,Vector2.ONE)
 				_letter(n, LETTERS[kind], shade)
+			_:
+				n.draw_set_transform(pos,turn,Vector2.ONE)
+				_facility(n, data.theme, kind, shade)
 		n.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 
 
@@ -119,3 +123,56 @@ static func _letter(n: CanvasItem, glyph: String, tint: Color) -> void:
 	var origin := Vector2(-font.get_string_size(glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE).x / 2.0,7)
 	n.draw_string_outline(font,origin,glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE,4,DARK)
 	n.draw_string(font,origin,glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,SIZE,tint)
+
+# Scalable silhouettes for the specialist rooms. All stay inside roughly ten world pixels.
+static func _facility(n: CanvasItem, theme: int, kind: int, tint: Color) -> void:
+	match theme:
+		ClassroomData.ProjectileStyle.AUDITORIUM:
+			if kind == Projectile.Kind.FALL:
+				_card(n,tint)
+			else:
+				n.draw_colored_polygon(PackedVector2Array([Vector2(-10,6),Vector2(-5,-7),Vector2(7,-7),Vector2(10,6)]),DARK)
+				n.draw_rect(Rect2(-5,-5,10,7),tint)
+				n.draw_circle(Vector2(0,5),4,PALE)
+		ClassroomData.ProjectileStyle.TEAM_SPORTS, ClassroomData.ProjectileStyle.CANTEEN:
+			if theme == ClassroomData.ProjectileStyle.CANTEEN and kind == Projectile.Kind.FALL:
+				n.draw_rect(Rect2(-8,-8,16,16),Color("#8c5944"))
+				n.draw_rect(Rect2(-6,-6,12,12),PALE)
+			else:
+				n.draw_circle(Vector2.ZERO,9,DARK)
+				n.draw_circle(Vector2.ZERO,7,tint)
+				n.draw_arc(Vector2(-4,0),6,-1.25,1.25,12,Color("#5d6650"),2)
+				n.draw_line(Vector2(-7,-3),Vector2(7,3), Color("#5d6650"),2)
+		ClassroomData.ProjectileStyle.ATHLETICS:
+			n.draw_line(Vector2(-8,7),Vector2(8,-7),DARK,8)
+			n.draw_line(Vector2(-7,6),Vector2(7,-6),tint,5)
+			n.draw_line(Vector2(3,-1),Vector2(7,-5),PALE,5)
+		ClassroomData.ProjectileStyle.SECRETARY, ClassroomData.ProjectileStyle.HEADMASTER:
+			if kind == Projectile.Kind.GROUND:
+				n.draw_circle(Vector2.ZERO,9,DARK)
+				n.draw_arc(Vector2.ZERO,6,0,TAU,16,tint,4)
+			else:
+				_card(n,tint)
+		ClassroomData.ProjectileStyle.INFIRMARY:
+			n.draw_rect(Rect2(-10,-6,20,12),DARK)
+			n.draw_rect(Rect2(-8,-4,16,8),PALE)
+			n.draw_rect(Rect2(-2,-4,4,8),tint.darkened(0.35))
+			n.draw_rect(Rect2(-4,-2,8,4),tint.darkened(0.35))
+		ClassroomData.ProjectileStyle.JANITOR:
+			n.draw_line(Vector2(-6,4),Vector2(7,-3),DARK,5)
+			n.draw_line(Vector2(-6,4),Vector2(7,-3),tint,3)
+			n.draw_circle(Vector2(6,-3),5,DARK)
+			n.draw_arc(Vector2(6,-3),4,0,TAU,12,tint,2)
+			n.draw_line(Vector2(-5,3),Vector2(-3,7),tint,3)
+		ClassroomData.ProjectileStyle.ALIEN:
+			var crystal := PackedVector2Array([Vector2(0,-12),Vector2(8,0),Vector2(0,10),Vector2(-8,0)])
+			n.draw_colored_polygon(crystal,Color("#554283"))
+			n.draw_colored_polygon(PackedVector2Array([Vector2(0,-10),Vector2(5,-1),Vector2(0,7),Vector2(-4,0)]),tint)
+			n.draw_line(Vector2.ZERO,Vector2(0,-7),Color.WHITE,2)
+
+
+static func _card(n: CanvasItem, tint: Color) -> void:
+	n.draw_rect(Rect2(-8,-9,16,18),DARK)
+	n.draw_rect(Rect2(-6,-7,12,14),PALE)
+	n.draw_line(Vector2(-4,-3),Vector2(4,-3),tint.darkened(0.3),2)
+	n.draw_line(Vector2(-4,1),Vector2(2,1),tint.darkened(0.3),2)

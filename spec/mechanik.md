@@ -1,56 +1,29 @@
 # Mechanik
 
-Zeitangaben sind Sekunden, Weg und Geschwindigkeit beziehen sich auf Pixel der logischen Spielansicht. Die Spielphysik läuft mit 60 Ticks pro Sekunde.
-
 ## M-01 Eingaben
 
-| Aktion | Tastatur | Gamepad | Touch |
-| --- | --- | --- | --- |
-| Im Flur gehen | Pfeile oder WASD | Linker Stick oder Steuerkreuz | Vier Richtungstasten |
-| Tür in Reichweite betreten | Leertaste, Z, Enter, X oder J | A oder X (Xbox-Belegung) | `ENTER` oder Tür direkt antippen |
-| Im Klassenzimmer laufen | Links/Rechts oder A/D | Linker Stick oder Steuerkreuz | Links/Rechts halten |
-| Springen | Leertaste oder Z | A | `JUMP` |
-| Bleistift werfen | X, J oder Enter | X | `THROW` |
-| Pause öffnen oder schließen | Esc oder P | Start/Menu | Pausensymbol oben rechts |
-| Pausenmenü bedienen | Hoch/Runter, mit Leertaste, Z oder Enter bestätigen | Stick/Steuerkreuz, mit A bestätigen | Menüzeile antippen |
-| Ton umschalten | M | Y | Pausenmenü |
-| Touch-Overlay umschalten | T | Pausenmenü | Pausenmenü |
-| Vollbild umschalten | F | Pausenmenü mit Web-Einschränkung | Pausenmenü |
+Tastatur, Gamepad und echte Mehrfingereingabe steuern dieselben Aktionen. Links/Rechts bewegt die Figur. Im Flur steuern Hoch/Runter die Bewegung, im Raum wechseln sie zwischen freigeschalteten Spezialaktionen. Springen, Bleistift, Ducken und Spezialaktion sind im Raum getrennte Eingaben. Ducken wird gehalten und verändert die Trefferfläche. Das Loslassen eines Fingers darf andere aktive Kontakte nicht beenden.
 
-Das Touch-Overlay startet im Modus `Auto` und wird durch die erste Berührung sichtbar (`On`). Ein Gerätewechsel blendet es nicht wieder aus. `Off` deaktiviert das Overlay, aber nicht das Antippen von Türen und Menüoptionen. Der Ein-/Aus-Schalter wird gespeichert, die erkannte Berührung nicht. Mehrere Finger werden getrennt verarbeitet. Wer eine Richtung hält und die Sprungtaste mit dem zweiten Finger loslässt, läuft weiter.
+Start ist ein nach rechts zeigendes, ausgefülltes Dreieck links oben und öffnet die Pause. Die Menütaste rechts oben öffnet den Fortschrittsbericht. Auf kleinen Bildschirmen sind die sichtbaren Tasten und ihre Trefferflächen groß genug für zwei Daumen. Benachbarte Trefferflächen überlappen sich nicht. Beide Menüs lassen sich auch mit Tastatur und Controller bedienen. Die konkrete Tastenbelegung steht im README.
 
 ## M-02 Bewegung und Springen
 
-- Im Flur bewegt sich die Figur frei auf der Bodenfläche mit maximal 220 px/s. Diagonales Gehen erhöht das Tempo nicht. Türwahl, Bewegungsgrenzen und Rückkehrposition stehen in [Räume](raeume.md#r-01-schulflur).
-- Im Unterricht läuft die Figur nach links oder rechts mit bis zu 280 px/s. Die Sprunggeschwindigkeit beginnt bei −490 px/s. Loslassen während des Aufstiegs begrenzt sie auf −220 px/s und verkürzt den Sprung. Die Fallbeschleunigung beträgt 1270 px/s², die maximale Fallgeschwindigkeit 800 px/s.
-- Ein Sprungbefehl wird bis zu 0,14 s vor dem Bodenkontakt vorgemerkt. Ein Sprung ist noch bis zu 0,11 s nach dem Verlassen einer Plattform möglich.
+Die Raumgeometrie besitzt einen durchgehenden, tragfähigen Boden. Tische, Stühle, Sportgeräte und andere thematische Aufbauten bilden erhöhte Wege und Hindernisse. Die Figur kann während des Laufens springen. Kurzes Antippen und Halten erzeugen unterschiedlich hohe Sprünge. Kurze Sprungpuffer und die Toleranz an einer Plattformkante erhalten das Bewegungsgefühl.
 
 ## M-03 Checkpoints
 
-- Beim Betreten startet die Figur am Raumstart mit 3 Lebenspunkten. Die Arena ist noch nicht aktiv. Der mittlere Checkpoint wird gesetzt, sobald die Figur am Boden mehr als 30 px hinter dem Anfang der vorgesehenen Plattform steht. Für die Arena liegt diese Schwelle bei 32 px. Das Erreichen der Arena setzt den Arena-Checkpoint und aktiviert die Lehrkraft.
-- Ein Sturz unter die Spielfläche (`y > 580`) oder der Verlust aller Lebenspunkte setzt die Figur am letzten Checkpoint mit 3 Lebenspunkten und 1 s Unverwundbarkeit zurück. Alle laufenden Projektile verschwinden.
-- In der Arena erhält beim Neustart auch die Lehrkraft wieder ihre vollen 6 Lebenspunkte. Die laufende Angriffsankündigung wird verworfen. Die Folge der Angriffstypen fängt dabei nicht grundsätzlich von vorne an.
-- Beim Verlassen des Raums gehen Checkpoint und laufender Kampf verloren. Ein erneuter Eintritt startet den Raum neu. Verdiente Stempel bleiben gespeichert.
+Raumeintritt, erste Begegnung und Schlusskampf sind voneinander unterscheidbare Zustände. Schaden führt zu einer kurzen Schonzeit. Bei Niederlage wird der Abschnitt an seinem Checkpoint wiederholt. Ein Rückzug ins Treppenhaus gewährt keine neue Heilung, keinen Stempel und keinen Rang. Eine Wiederholung darf denselben Raumgewinn nicht erneut verleihen.
 
 ## M-04 Kampf
 
-- Bleistifte fliegen waagerecht mit 535 px/s in Blickrichtung. Ihre Spitze zeigt in Flugrichtung. Gedrückthalten wirft automatisch nach, frühestens alle 0,27 s. Ein Treffer zieht der Lehrkraft 1 Lebenspunkt ab. Treffer zählen erst in der aktiven Arena.
-- Die Lehrkraft hat 6 Lebenspunkte und bleibt am konfigurierten Standort. Sie wiederholt drei Angriffstypen in fester Reihenfolge. Eine Ankündigung dauert 0,65 s. Das Intervall zwischen den Ankündigungen und die Flugparameter hängen vom Fach ab.
+Vor den Begegnungen bewegen sich infizierte Schüler verschiedener Altersgruppen durch den Raum. Sport-, Wissenschafts-, Musik- und Theatergruppen unterscheiden sich sichtbar und in ihrem Verhalten. Die Raumleitung bewegt sich beim Kampf. Sie wechselt zwischen sichtbar angekündigten Gefahrenphasen mit stark reduziertem Schaden und Zeitfenstern, in denen Gegenangriffe lohnen. Muster, Symbol, Beschriftung oder Animation müssen die Phase auch ohne Farberkennung erkennbar machen.
 
-| Reihenfolge | Muster | Verhalten |
-| --- | --- | --- |
-| 1 | Salve | Drei Schüsse, die beim Abfeuern zur aktuellen Spielerposition in leicht unterschiedlichen Winkeln zielen. |
-| 2 | Fallangriff | Drei Projektile fallen um die X-Position, die bei der Ankündigung erfasst wurde. Bodenmarkierungen zeigen die Fallzone. Seitwärtsdrift ist je nach Raum möglich. |
-| 3 | Bodenangriff | Zwei versetzte Projektile laufen bodennah in Richtung der Figur. Je nach Raum hüpfen sie. |
+Die Leitung jedes Raums erhält drei thematisch passende Angriffe. Der Schlusskampf beginnt mit einem anderen Angriff als das erste Treffen. Ein Sprung mit Bodenwellen, ein Ansturm, ein zurückkehrendes Geschoss und ein markierter Gefahrenstreifen verlangen unterschiedliche Reaktionen. Bereits beim Ausholen sollen Spieler erkennen können, welche Stelle gefährlich wird.
 
-- Gegnerische Treffer ziehen der Spielfigur 1 Lebenspunkt ab. Danach ist sie 1,15 s unverwundbar und blinkt.
-- Bei 0 Lebenspunkten der Lehrkraft werden alle Projektile entfernt und der Stempel sofort gespeichert. Nach 1,2 s kehrt das Spiel in den Flur zurück. Während dieser kurzen Siegesmeldung gibt es keine weiteren Kampfaktionen.
+Die drei Kräfte sind Naturwissenschaft, Kunst und Geisteswissenschaften sowie Sport. Ein erster Sieg über eine menschliche Raumleitung schaltet genau eine Kraft frei oder erhöht ihren Rang. Hoch/Runter überspringt gesperrte Kräfte; eine eigene Taste löst die gewählte Aktion aus. Die Standardbleistifte funktionieren auch zu Beginn ohne Kraft. Eine Schwäche erhöht und eine Resistenz reduziert den Schaden; auch die ungünstigste Kombination trifft. Ein Schild ist keine vollständige Immunität. Der Zwischenkampf endet mit Flucht, der Endkampf mit Heilung bzw. mit dem Sieg über die Aliens.
 
 ## M-05 Pause, Anzeigen und Rückmeldung
 
-- Pause stoppt das Fortschreiten der Szenerie und des Kampfes. Bei Fokusverlust pausiert das Spiel im Klassenzimmer automatisch. Im Pausenmenü stehen die Releaseversion, Fortsetzen, Ton, Touch und Vollbild. Im Klassenzimmer gibt es zusätzlich die Rückkehr zum Flur. Auf Desktop ist `Quit game` im Flur und im Klassenzimmer verfügbar.
-- Das HUD zeigt im Flur das Verhältnis von gesammelten zu konfigurierten Stempeln und einen Hinweis zur nächstgelegenen Tür. Im Klassenzimmer zeigt es Fach und Lebenspunkte, in der Arena zusätzlich den Namen und die Lebensleiste der Lehrkraft.
-- Kurze Meldungen begleiten Eintritt, Checkpoint, Arena und Stempel. Es gibt getrennte Musik für Flur und Fächer sowie Klangeffekte für Ereignisse. Browser-Ton benötigt zunächst eine Tastatur-, Maus- oder Touch-Geste. Ein Gamepad-Knopf allein aktiviert ihn nicht.
-- Vollbild im Browser braucht beim Einschalten eine geeignete Geste. `F`, ein Klick oder ein Antippen funktioniert. Wählt man Vollbild nur per Gamepad aus, zeigt das Spiel den Hinweis auf die nötige Geste.
+Pause und Fortschrittsbericht halten die Simulation an. Die Pause bietet Fortsetzen, Ton, Touch, Vollbild, im Raum die Rückkehr zum Flur sowie den Neustart. Erst eine zweite, ausdrücklich bestätigte Auswahl löscht die Kampagne. Abbrechen behält den Spielstand. Audio- und Eingabepräferenzen bleiben beim Neustart erhalten.
 
-Die Eingabebelegung steht in [project.godot](../game/project.godot), die Regeln für Sprung und Treffer in [student.gd](../game/classroom/student.gd), [teacher.gd](../game/classroom/teacher.gd) und [classroom.gd](../game/classroom/classroom.gd).
+Der Bericht zeigt Raum- und Etagenfortschritt, Kräfte mit Rängen sowie Spielstatistiken. Das HUD unterscheidet den ersten und zweiten Kampf und gibt während des Kampfes Hinweise auf Abwehr und Schwäche.

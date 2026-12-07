@@ -1,49 +1,80 @@
 extends RefCounted
-## Preserves the existing save keys so stamps and settings survive upgrades.
+## Stable stamp keys let older, unordered saves keep their earned room clears.
 
 const SAVE_PATH := "user://after_class.cfg"
+const COUNTERS := ["pupils_cured", "retries", "specials_used"]
 
 var _config := ConfigFile.new()
 var _enabled: bool
+var _path: String
 
-
-func _init(enabled: bool) -> void:
+func _init(enabled: bool, path: String = SAVE_PATH) -> void:
 	_enabled = enabled
+	_path = path
 	if _enabled:
-		var result := _config.load(SAVE_PATH)
+		var result := _config.load(_path)
 		if result != OK and result != ERR_FILE_NOT_FOUND:
 			push_warning("Could not read After Class settings: " + error_string(result))
-
 
 func has_stamp(key: String) -> bool:
 	return _config.get_value("stamps", key, false) == true
 
-
 func sound_enabled() -> bool:
 	return _config.get_value("audio", "enabled", true) == true
-
 
 func touch_enabled() -> bool:
 	return _config.get_value("input", "touch_overlay", true) == true
 
+func floor_index() -> int:
+	return _number("campaign", "floor", -1)
+
+func equipped() -> int:
+	return _number("campaign", "equipped", -1)
+
+func stat(key: String) -> int:
+	return maxi(0, _number("stats", key, 0))
+
+func _number(section: String, key: String, fallback: int) -> int:
+	var value: Variant = _config.get_value(section, key, fallback)
+	return value if value is int else fallback
 
 func earn_stamp(key: String) -> void:
-	_config.set_value("stamps", key, true)
-	_save()
+	_set_value("stamps", key, true)
 
+func set_floor(value: int) -> void:
+	_set_value("campaign", "floor", value)
+
+func set_equipped(value: int) -> void:
+	_set_value("campaign", "equipped", value)
+
+func record_event(key: String) -> void:
+	if key in COUNTERS:
+		_set_value("stats", key, stat(key) + 1)
+
+func reset_campaign() -> void:
+	for section: String in ["campaign", "stats", "stamps"]:
+		if _config.has_section(section):
+			_config.erase_section(section)
+	_save()
 
 func set_sound(enabled: bool) -> void:
-	_config.set_value("audio", "enabled", enabled)
-	_save()
-
+	_set_value("audio", "enabled", enabled)
 
 func set_touch(enabled: bool) -> void:
-	_config.set_value("input", "touch_overlay", enabled)
-	_save()
+	_set_value("input", "touch_overlay", enabled)
 
+func _set_value(section: String, key: String, value: Variant) -> void:
+	if _config.has_section_key(section, key) and _config.get_value(section, key) == value:
+		return
+	_config.set_value(section, key, value)
+	_save()
 
 func _save() -> void:
 	if _enabled:
-		var result := _config.save(SAVE_PATH)
+		# Keep the previous save intact if writing fails before the replacement.
+		var temp := _path + ".tmp"
+		var result := _config.save(temp)
+		if result == OK:
+			result = DirAccess.rename_absolute(temp, _path)
 		if result != OK:
 			push_warning("Could not save After Class settings: " + error_string(result))

@@ -8,11 +8,15 @@ OUT = ROOT / "dist" / "after-class-source.zip"
 
 def include(path):
     parts = path.relative_to(ROOT).parts
+    if path.relative_to(ROOT).as_posix() in {
+        ".gitignore", ".github/scripts/setup-godot.py", ".github/workflows/publish.yml",
+    }:
+        return True
     if any(p.startswith(".") or p in ("__pycache__", "node_modules") for p in parts):
         return False
     if path == OUT or path.suffix in {".tmp", ".pyc", ".zip", ".wasm", ".pck"}:
         return False
-    return parts[0] in {"game", "dist", "tests", "tools", "Makefile", "README.md", "LICENSE"}
+    return parts[0] in {"game", "dist", "tests", "tools", "spec", "Makefile", "README.md", "AGENTS.md", "LICENSE"}
 
 
 def main():

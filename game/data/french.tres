@@ -7,17 +7,27 @@
 
 [resource]
 script = ExtResource("1")
+floor_index = 1
+reward_type = 1
+weakness = 2
+resistance = 1
 stamp_key = "French"
 subject = "Französisch"
 teacher_name = "Madame Rose"
-door = Vector2(680, 330)
+door = Vector2(465, 277)
 accent = Color(1, 0.66, 0.80, 1)
 background = ExtResource("2")
 teacher_sprite = ExtResource("3")
 music = ExtResource("4")
-platforms = Array[Rect2]([Rect2(0, 416, 340, 144), Rect2(401, 405, 184, 155), Rect2(659, 367, 205, 193), Rect2(941, 386, 202, 174), Rect2(1214, 416, 846, 144)])
+world_width = 4680.0
+teacher_feet = Vector2(4460, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1650, 2096, 3202, 3723)
+platforms = Array[Rect2]([Rect2(0, 416, 4680, 144), Rect2(554, 386, 88, 30), Rect2(742, 372, 93, 44), Rect2(1140, 368, 140, 48), Rect2(1824, 370, 98, 46), Rect2(2350, 374, 107, 42), Rect2(2950, 369, 104, 47), Rect2(3415, 374, 94, 42), Rect2(3937, 372, 122, 44), Rect2(4204, 416, 476, 8)])
 theme = 4
-attack_names = PackedStringArray("Eiffelturmwurf", "Türmchenregen", "Flitzende Türmchen")
+boss_moves = PackedInt32Array(4, 1, 5)
+attack_names = PackedStringArray("Ballet glide", "Tour de pluie", "Reprise")
 attack_interval = 2.35
 volley_spread = 0.21
 volley_speed = 184.0

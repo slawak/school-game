@@ -47,7 +47,9 @@ def smoke_test(base):
     with ZipFile(BytesIO(source)) as archive:
         assert archive.testzip() is None, "Corrupt source archive"
         assert not any(name.startswith("after-class/dist/play/") for name in archive.namelist())
-        for member in ("Makefile", "README.md", "game/project.godot", "game/classroom/classroom.tscn",
+        for member in (".gitignore", ".github/scripts/setup-godot.py", ".github/workflows/publish.yml",
+                       "spec/README.md", "spec/mechanik.md", "spec/raeume.md", "spec/storyline.md", "spec/technik.md",
+                       "AGENTS.md", "Makefile", "README.md", "game/project.godot", "game/classroom/classroom.tscn",
                        "game/art/icon.png", "tools/draw_icon.py",
                        "game/data/math.tres", "game/data/science.tres", "game/data/french.tres",
                        "game/data/german.tres"):

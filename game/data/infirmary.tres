@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/classroom_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/infirmary.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/infirmary_teacher.png" id="3"]
+[ext_resource type="AudioStream" path="res://audio/science.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+floor_index = 3
+reward_type = 0
+weakness = 1
+resistance = 0
+stamp_key = "Infirmary"
+subject = "Infirmary"
+teacher_name = "Nurse Linden"
+door = Vector2(385, 257)
+accent = Color(0.6157, 0.8392, 0.8000, 1)
+background = ExtResource("2")
+teacher_sprite = ExtResource("3")
+music = ExtResource("4")
+world_width = 4740.0
+teacher_feet = Vector2(4520, 416)
+mid_checkpoint_platform = 5
+arena_platform = 9
+pupil_stations = PackedFloat32Array(1685, 2116, 3260, 3783)
+platforms = Array[Rect2]([Rect2(0, 416, 4740, 144), Rect2(553, 382, 145, 34), Rect2(798, 368, 155, 48), Rect2(1140, 371, 82, 45), Rect2(1851, 370, 98, 46), Rect2(2370, 366, 107, 50), Rect2(2894, 357, 128, 59), Rect2(3474, 364, 94, 52), Rect2(3997, 360, 122, 56), Rect2(4264, 416, 476, 8)])
+theme = 10
+boss_moves = PackedInt32Array(6, 0, 5)
+attack_names = PackedStringArray("Diagnostic scan", "Bandage toss", "Return wrap")
+attack_interval = 2.42
+volley_speed = 176.0
+fall_drift = 10.0
+ground_bounce = 4.0
