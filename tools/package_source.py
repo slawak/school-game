@@ -17,7 +17,7 @@ def include(path):
         return False
     if path == OUT or path.suffix in {".tmp", ".pyc", ".zip", ".wasm", ".pck"}:
         return False
-    return parts[0] in {"game", "dist", "tests", "tools", "spec", "Makefile", "README.md", "AGENTS.md", "LICENSE"}
+    return parts[0] in {"game", "dist", "launcher", "docs", "tests", "tools", "spec", "Makefile", "README.md", "AGENTS.md", "LICENSE"}
 
 
 def main():
@@ -27,7 +27,10 @@ def main():
             filename = "after-class/" + path.relative_to(ROOT).as_posix()
             info = ZipInfo(filename, (2026, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
-            info.external_attr = (0o755 if path.suffix == ".sh" else 0o644) << 16
+            executable = path.suffix in {".sh", ".desktop"} or filename in {
+                "after-class/launcher/launch.py", "after-class/launcher/install.py",
+            }
+            info.external_attr = (0o755 if executable else 0o644) << 16
             archive.writestr(info, path.read_bytes())
     print(f"{len(files)} source files in {OUT.name} ({OUT.stat().st_size:,} bytes)")
 

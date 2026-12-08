@@ -18,6 +18,9 @@ LINUX_ZIP := $(RELEASE_DIR)/after-class-linux-x86_64.zip
 WINDOWS_ZIP := $(RELEASE_DIR)/after-class-windows-x86_64.zip
 MACOS_ZIP := $(RELEASE_DIR)/after-class-macos-universal.zip
 DESKTOP_INPUTS := $(GODOT_INPUTS) tools/desktop_notices.py LICENSE dist/GODOT_LICENSE.txt dist/GODOT_COPYRIGHT.txt
+PICKER_DIR := build/launcher
+PICKER := $(PICKER_DIR)/after-class-picker
+PICKER_INPUTS := $(shell find launcher/ui -path launcher/ui/.godot -prune -o -type f -print)
 
 HOST_OS := $(shell uname -s)
 HOST_ARCH := $(shell uname -m)
@@ -38,7 +41,8 @@ STEAM_ARGS = --exe "build/steam/$(STEAM_PLATFORM)/$(RUN_EXE)" \
              --steam-root "$(STEAM_ROOT)" --steam-user-id "$(STEAM_USER_ID)"
 
 .PHONY: help run run-desktop editor web wasm serve-web site serve-site pages release-assets desktop assets import \
-        steam-add steam-remove test test-godot test-pages test-web-audio test-web-touch test-matrix test-steam
+        steam-add steam-remove test test-godot test-pages test-web-audio test-web-touch test-matrix test-steam \
+        linux launcher-package test-launcher
 
 help:
 	@printf '%s\n' \
@@ -57,6 +61,9 @@ help:
 	  'make test-web-touch  Play the Web export with two fingers at three phone sizes' \
 	  'make release-assets  Smoke-test the site and write Web and source ZIPs' \
 	  'make desktop      Export Linux, Windows and macOS ZIPs to build/release/' \
+	  'make linux        Export only the native Linux game used for Deck playtests' \
+	  'make launcher-package  Build the standalone Steam Deck launcher and installer ZIP' \
+	  'make test-launcher  Exercise launch, install, update and offline behavior' \
 	  'make assets       Rebuild the HD pixel art and original soundtrack' \
 	  'make test         Run the headless Godot playthrough and media checks' \
 	  'make test-matrix  Run every classroom with keyboard, touch and gamepad' \
@@ -134,10 +141,25 @@ test-web-touch: pages
 test-steam:
 	"$(PYTHON)" tests/test-steam.py
 
+test-launcher: test-steam
+	"$(PYTHON)" tests/test-launcher-service.py
+	"$(PYTHON)" tests/test-launcher-handoff.py
+	"$(PYTHON)" tests/test-launcher-ui.py
+
 release-assets: test-pages
 	mkdir -p "$(RELEASE_DIR)"
 	cp "$(PAGES_DIR)/after-class-source.zip" "$(RELEASE_DIR)/"
 	cd "$(PAGES_DIR)" && "$(PYTHON)" -m zipfile -c ../release/after-class-web.zip index.html godot after-class-source.zip LICENSE GODOT_LICENSE.txt GODOT_COPYRIGHT.txt
+
+linux: $(LINUX_ZIP)
+
+launcher-package: $(PICKER) $(PICKER).pck
+	"$(PYTHON)" tools/package_launcher.py
+
+$(PICKER) $(PICKER).pck &: $(PICKER_INPUTS) tools/run-godot.sh
+	mkdir -p "$(PICKER_DIR)"
+	$(GODOT_LAUNCHER) --headless --path launcher/ui --editor --import
+	$(GODOT_LAUNCHER) --headless --path launcher/ui --export-release Linux "$(abspath $(PICKER))"
 
 desktop:
 	$(MAKE) --no-print-directory "$(LINUX_ZIP)"
