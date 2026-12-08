@@ -21,7 +21,7 @@ static func chip(canvas: CanvasItem, rect: Rect2, message: String, font_size: in
 
 
 static func menu_button(canvas: CanvasItem, pos: Vector2, radius: float, stats: bool) -> void:
-	var caption := "Stats" if stats else "Start"
+	var caption := "Stats" if stats else "Menu"
 	canvas.draw_circle(pos, radius, INK)
 	canvas.draw_arc(pos, radius - 1, 0, TAU, 48, Color("#94b5b3"), 2, true)
 	var icon := pos - Vector2(0, radius * 0.19)

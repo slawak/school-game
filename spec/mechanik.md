@@ -4,7 +4,9 @@
 
 Tastatur, Gamepad und echte Mehrfingereingabe steuern dieselben Aktionen. Links/Rechts bewegt die Figur. Im Flur steuern Hoch/Runter die Bewegung, im Raum wechseln sie zwischen freigeschalteten Spezialaktionen. Springen, Bleistift, Ducken und Spezialaktion sind im Raum getrennte Eingaben. Ducken wird gehalten und verändert die Trefferfläche. Das Loslassen eines Fingers darf andere aktive Kontakte nicht beenden.
 
-Start ist ein nach rechts zeigendes, ausgefülltes Dreieck links oben und öffnet die Pause. Die Menütaste rechts oben öffnet den Fortschrittsbericht. Auf kleinen Bildschirmen sind die sichtbaren Tasten und ihre Trefferflächen groß genug für zwei Daumen. Benachbarte Trefferflächen überlappen sich nicht. Beide Menüs lassen sich auch mit Tastatur und Controller bedienen. Die konkrete Tastenbelegung steht im README.
+„Menu“ zeigt links oben ein ausgefülltes Dreieck und öffnet die Pause. „Stats“ rechts oben öffnet den Fortschrittsbericht. Am Xbox-Controller öffnet die linke View-Taste (zwei Rechtecke) das Spielmenü und die rechte Menütaste (drei Striche) den Bericht. In zweispaltigen Menüs wechseln Links und Rechts die Spalte und behalten, soweit vorhanden, die Zeile bei. Hoch und Runter bewegen die Auswahl innerhalb der Spalte. Auf kleinen Bildschirmen sind die sichtbaren Tasten und ihre getrennten Trefferflächen für zwei Daumen ausgelegt.
+
+Im Klassenzimmer verlangt der Wechsel der Spezialkraft mindestens 70 % vertikale Stickauslenkung, mindestens das 1,4-Fache der horizontalen Komponente. Pro Auslenkung erfolgt höchstens ein Wechsel. Erst bei höchstens 35 % vertikaler Auslenkung wird der nächste Wechsel möglich. Steuerkreuz, Tastatur und Touch reagieren sofort auf einen neuen Tastendruck.
 
 ## M-02 Bewegung und Springen
 

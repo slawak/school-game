@@ -86,9 +86,27 @@ func refresh(sound: bool, touch_mode: String, fullscreen: bool, show_gesture_hin
 	queue_redraw()
 
 
-func move_selection(direction: int) -> void:
-	if not options.is_empty():
-		selection = posmod(selection + direction, options.size())
+func _rows_per_column() -> int:
+	return maxi(1, ceili(options.size() / 2.0)) if page == Page.PAUSE else 1
+
+
+func move_selection(horizontal: int, vertical: int) -> void:
+	if options.is_empty() or (horizontal == 0 and vertical == 0):
+		return
+	var rows := _rows_per_column()
+	var column := floori(float(selection) / rows)
+	var row_index := selection % rows
+	if horizontal != 0:
+		var next_column_start := (column + horizontal) * rows
+		if next_column_start >= 0 and next_column_start < options.size():
+			selection = mini(next_column_start + row_index, options.size() - 1)
+	elif rows == 1:
+		# Report and confirmation pages also accept their original up/down navigation.
+		selection = posmod(selection + vertical, options.size())
+	else:
+		var column_start := column * rows
+		var column_size := mini(rows, options.size() - column_start)
+		selection = column_start + posmod(row_index + vertical, column_size)
 
 
 func cancel_submenu() -> bool:
@@ -146,15 +164,13 @@ func row(index: int) -> Rect2:
 	var height := 130.0 if upright else 85.0
 	var gap := 18.0 if upright else 8.0
 	var columns := 2
-	var rows := maxi(1, ceili(options.size() / 2.0))
+	var rows := _rows_per_column()
 	var top := 145.0 if upright else 102.0
 	if page == Page.STATS:
 		top = 565.0 if upright else 370.0
 		columns = maxi(1, options.size())
-		rows = 1
 	elif page == Page.RESET_CONFIRM:
 		top = 360.0 if upright else 308.0
-		rows = 1
 	var width := minf(424.0 if upright else 350.0, ((872.0 if upright else 720.0) - (columns - 1) * gap) / columns)
 	var left := 480 - (width * columns + gap * (columns - 1)) * 0.5
 	return Rect2(left + floori(float(index) / rows) * (width + gap), top + (index % rows) * (height + gap), width, height)
@@ -186,7 +202,7 @@ func _draw() -> void:
 		if i == selection:
 			draw_rect(rect, Color("#FFD486"), false, 3)
 	if not upright:
-		var hint := "Click, tap, or press F for fullscreen" if _show_gesture_hint else "Up / Down or D-pad    ·    Space / A to select"
+		var hint := "Click, tap, or press F for fullscreen" if _show_gesture_hint else "Arrows / stick / D-pad to move    ·    Space / A to select"
 		Paint.middle(self, Vector2(480, 498), hint, 15)
 	if controls != null:
 		Paint.menu_button(self, controls.button_center(&"pause"), controls.button_radius(&"pause"), false)

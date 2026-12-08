@@ -83,8 +83,8 @@ func step(dt: float, controls: GameInput) -> void:
 		if _stage_timer <= 0: finished.emit()
 		else: _render()
 		return
-	if controls.pressed(&"up"): _cycle(1)
-	elif controls.pressed(&"down"): _cycle(-1)
+	if controls.special_cycle != 0:
+		_cycle(controls.special_cycle)
 	student.step(dt,controls.motion().x,controls.pressed(&"jump"),controls.held(&"jump"),data.world_width-50,controls.held(&"crouch"))
 	if student.position.y > ViewSettings.SIZE.y+40:
 		_respawn()

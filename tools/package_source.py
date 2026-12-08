@@ -9,7 +9,8 @@ OUT = ROOT / "dist" / "after-class-source.zip"
 def include(path):
     parts = path.relative_to(ROOT).parts
     if path.relative_to(ROOT).as_posix() in {
-        ".gitignore", ".github/scripts/setup-godot.py", ".github/workflows/publish.yml",
+        ".gitignore", ".github/scripts/setup-godot.py", ".github/scripts/pages_snapshot.py",
+        ".github/workflows/publish.yml",
     }:
         return True
     if any(p.startswith(".") or p in ("__pycache__", "node_modules") for p in parts):

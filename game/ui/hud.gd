@@ -129,7 +129,7 @@ func _draw_input_hint() -> void:
 	else:
 		match _controls.device:
 			GameInput.Device.GAMEPAD: hint = "A jump · X throw · B duck · RB special · Up/Down cycle"
-			GameInput.Device.TOUCH: hint = "Up / Down cycles special" if _controls.touch_visible() else "Open Start for touch controls"
+			GameInput.Device.TOUCH: hint = "Up / Down cycles special" if _controls.touch_visible() else "Open Menu for touch controls"
 			_: hint = "Space jump · X throw · C duck · V special · Up/Down cycle"
 	if _has_portrait_dock():
 		if _classroom != null and _classroom.arena:

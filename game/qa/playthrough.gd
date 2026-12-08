@@ -1,7 +1,7 @@
 extends Node
 ## Launch with tests/run-godot-test.sh to isolate the test's preferences and stamps.
 const KEYS: Dictionary[StringName, Key] = {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S, "jump": KEY_SPACE, "throw": KEY_X, "pause": KEY_P, "special": KEY_V, "crouch": KEY_C, "stats": KEY_TAB}
-const PAD: Dictionary[StringName, JoyButton] = {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "jump": JOY_BUTTON_A, "throw": JOY_BUTTON_X, "pause": JOY_BUTTON_START, "special": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_B, "stats": JOY_BUTTON_BACK}
+const PAD: Dictionary[StringName, JoyButton] = {"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "jump": JOY_BUTTON_A, "throw": JOY_BUTTON_X, "pause": JOY_BUTTON_BACK, "special": JOY_BUTTON_RIGHT_SHOULDER, "crouch": JOY_BUTTON_B, "stats": JOY_BUTTON_START}
 const Classroom = preload("res://classroom/classroom.gd")
 const ClassroomData = preload("res://data/classroom_data.gd")
 const Pupil = preload("res://classroom/pupil.gd")
@@ -81,11 +81,19 @@ func use_stairs(direction: int, expected: int) -> bool:
 	return game.phase == Game.Phase.CORRIDOR and game.corridor.floor_index == expected
 
 
-func try_door(index: int, allowed: bool) -> bool:
+func try_door(index: int, allowed: bool, carry_stick := false) -> bool:
 	if not await walk_near(game.corridor.door_position(index)):
 		return false
+	var equipped_before := game.equipped
+	if carry_stick:
+		await _move_stick(Vector2.UP)
 	await drive(["jump"], 2)
 	await drive([], 10)
+	if carry_stick:
+		await _move_stick(Vector2.ZERO)
+		if game.classroom.equipped_special != equipped_before:
+			failure = "Holding the stick while entering a door switched the equipped special"
+			return false
 	if allowed:
 		return game.phase == Game.Phase.CLASSROOM and game.room_index == index
 	return game.phase == Game.Phase.CORRIDOR
@@ -221,12 +229,15 @@ func clear_class(index: int) -> bool:
 		if floor_index == 1 and not (await use_stairs(-1,0) and await use_stairs(1,1)):
 			failure = "Return trip on unlocked stairs"
 			return false
-	if not await try_door(index, true):
-		failure = "Door %d on floor %d" % [index, floor_index]
+	if not await try_door(index, true, index == 2):
+		if failure.is_empty(): failure = "Door %d on floor %d" % [index, floor_index]
 		return false
 	var room := game.classroom
 	if not await check_quiet_entrance(room):
 		return false
+	if index == 2:
+		if not await _check_controller_in_classroom(): return false
+		print("PASS physical stick drift, diagonals, rearming, held entry and uneven menu grid")
 	if not await check_loadout(index):
 		failure = "Special unlock, cycle, rank or cast: " + room.data.subject
 		return false
@@ -454,42 +465,147 @@ func _check_options() -> bool:
 	_tap(resume)
 	return game.input_router.controls.touch_visible() and not game.paused
 
-func _press_pad(action: StringName) -> void:
+func _press_button(action: StringName) -> void:
 	await drive([action], 2)
 	await drive([], 2)
 
+# Input through the real Godot event path, independent of the project's bindings.
+func _move_stick(position: Vector2, frames := 2) -> void:
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var event := InputEventJoypadMotion.new()
+		event.axis = axis
+		event.axis_value = position.x if axis == JOY_AXIS_LEFT_X else position.y
+		Input.parse_input_event(event)
+	await drive([], frames)
+
+
+func _selected(option: Menu.Option) -> bool:
+	return game.menu.options[game.menu.selection] == option
+
+
+func _check_controller_in_classroom() -> bool:
+	var original_profile := profile
+	profile = "gamepad"
+	await _press_button("pause")
+	if not game.paused or game.menu.page != Menu.Page.PAUSE:
+		failure = "Xbox View did not open the menu"
+		return false
+	# At the bottom of the longer column, right chooses the last present row.
+	var count := game.menu.options.size()
+	var rows := ceili(count / 2.0)
+	await _press_button("up")
+	if game.menu.selection != rows - 1:
+		failure = "Up did not wrap in the current menu column"
+		return false
+	await _press_button("right")
+	if game.menu.selection != count - 1:
+		failure = "Right did not reach the bottom of the neighbouring column"
+		return false
+	profile = "keyboard"
+	await _press_button("left")
+	if game.menu.selection != count - rows - 1:
+		failure = "Left did not preserve the neighbouring row"
+		return false
+	await _press_button("pause")
+	var room := game.classroom
+	var initial := room.equipped_special
+	# Two natural unlocks by Literature make even one accidental switch visible.
+	for position: Vector2 in [Vector2(0, -0.24), Vector2(0, -0.61), Vector2.ZERO,
+			Vector2(0.71, 0.71), Vector2(0.86, 0.75), Vector2(0, 0.80), Vector2.ZERO]:
+		await _move_stick(position)
+		if room.equipped_special != initial:
+			failure = "Stick drift or diagonal changed special at " + str(position)
+			return false
+	await _move_stick(Vector2(0, -0.92))
+	var next := room.equipped_special
+	if next == initial:
+		failure = "Deliberate up tilt did not switch special"
+		return false
+	for _tick in 45:
+		await drive([], 1)
+		if room.equipped_special != next:
+			failure = "Holding the stick advanced more than once"
+			return false
+	for strength: float in [-0.67, -0.90, -0.46, -0.98, 0.96, -0.98]:
+		await _move_stick(Vector2(0, strength))
+		if room.equipped_special != next:
+			failure = "Stick repeated before returning to neutral"
+			return false
+	# Digital buttons remain usable even when the analog direction is latched.
+	for input_profile: String in ["gamepad", "keyboard", "touch"]:
+		profile = input_profile
+		await _press_button("down")
+		if room.equipped_special != initial:
+			failure = input_profile + " was blocked by the held analog stick"
+			return false
+		await _press_button("up")
+		if room.equipped_special != next:
+			failure = input_profile + " up did not produce exactly one switch"
+			return false
+	await _move_stick(Vector2(0, -0.18))
+	await _move_stick(Vector2(0, 0.92))
+	var returned := room.equipped_special == initial
+	await _move_stick(Vector2.ZERO)
+	profile = original_profile
+	if not returned: failure = "Neutral did not rearm the down gesture"
+	return returned
+
+
 func _check_gamepad_options() -> bool:
 	profile = "gamepad"
-	await _press_pad("pause")
-	if not game.paused:
+	await _press_button("stats")
+	if not game.paused or game.menu.page != Menu.Page.STATS:
+		failure = "Xbox Menu button did not open Stats"
 		return false
-	await _press_pad("down")
-	await _press_pad("jump")
-	if game.sound_on:
+	# A longer report puts Previous/Next and Close side by side.
+	var report := PackedStringArray()
+	report.resize(Menu.LINES_PER_PAGE + 1)
+	report.fill("A test record")
+	game.menu.open_stats(report)
+	await _press_button("right")
+	if not _selected(Menu.Option.NEWER): return false
+	await _press_button("jump")
+	await _press_button("right")
+	if not _selected(Menu.Option.OLDER): return false
+	await _press_button("left")
+	if not _selected(Menu.Option.RESUME): return false
+	await _press_button("stats")
+	await _press_button("pause")
+	if not game.paused or game.menu.page != Menu.Page.PAUSE:
+		failure = "Xbox View button did not open the menu"
 		return false
-	await _press_pad("jump")
-	if not game.sound_on:
-		return false
-	await _press_pad("down")
-	await _press_pad("jump")
-	if game.input_router.controls.touch_mode() != "Off":
-		return false
-	await _press_pad("jump")
-	if game.input_router.controls.touch_mode() != "On":
-		return false
-	await _press_pad("down")
-	if game.menu.options[game.menu.selection] != Menu.Option.FULLSCREEN:
-		return false
-	await _press_pad("up")
-	await _press_pad("up")
-	await _press_pad("up")
-	if game.menu.options[game.menu.selection] != Menu.Option.RESUME:
-		failure = "Gamepad expected Resume, selected " + str(Menu.Option.keys()[game.menu.options[game.menu.selection]])
-		return false
-	await _press_pad("jump")
-	if game.paused:
-		failure = "Gamepad Resume did not close Pause"
+	# A modest stick tilt remains sufficient to select an ordinary menu item.
+	await _move_stick(Vector2(0, 0.45))
+	await _move_stick(Vector2.ZERO)
+	if not _selected(Menu.Option.SOUND): return false
+	await _press_button("jump")
+	if game.sound_on: return false
+	await _press_button("jump")
+	if not game.sound_on: return false
+	await _press_button("down")
+	await _press_button("jump")
+	if game.input_router.controls.touch_mode() != "Off": return false
+	await _press_button("jump")
+	if game.input_router.controls.touch_mode() != "On": return false
+	await _press_button("up")
+	await _press_button("up")
+	await _press_button("right")
+	if not _selected(Menu.Option.FULLSCREEN): return false
+	await _press_button("down")
+	if not _selected(Menu.Option.RESET): return false
+	await _press_button("jump")
+	await _press_button("right")
+	if game.menu.page != Menu.Page.RESET_CONFIRM or not _selected(Menu.Option.RESET): return false
+	await _press_button("left")
+	if not _selected(Menu.Option.CANCEL): return false
+	await _press_button("jump")
+	if game.menu.page != Menu.Page.PAUSE or not _selected(Menu.Option.RESET): return false
+	await _press_button("left")
+	if not _selected(Menu.Option.SOUND): return false
+	await _press_button("up")
+	await _press_button("jump")
 	return not game.paused
+
 
 func _check_term_return() -> bool:
 	var hud := game.get_node("Interface/Hud") as Hud
@@ -559,7 +675,7 @@ func _run() -> void:
 		push_error("FAIL gamepad navigation or pause options: " + failure)
 		get_tree().quit(1)
 		return
-	print("PASS gamepad pause navigation")
+	print("PASS physical Xbox Menu/Stats mapping and two-column navigation")
 	if game.rooms.size() != 15 or not await verify_locks():
 		push_error("FAIL fresh campaign gates: " + failure)
 		get_tree().quit(1)
@@ -607,10 +723,11 @@ func _run() -> void:
 		get_tree().quit(0)
 		return
 	profile = "gamepad"
-	await _press_pad("pause")
-	await _press_pad("up")
-	if game.paused and game.menu.options[game.menu.selection] == Menu.Option.QUIT:
+	await _press_button("pause")
+	await _press_button("right")
+	await _press_button("up")
+	if game.paused and _selected(Menu.Option.QUIT):
 		print("Selecting native Quit with the gamepad")
-		await _press_pad("jump")
+		await _press_button("jump")
 	push_error("FAIL gamepad Quit did not close the native game")
 	get_tree().quit(1)
