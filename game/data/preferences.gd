@@ -11,10 +11,23 @@ var _path: String
 func _init(enabled: bool, path: String = SAVE_PATH) -> void:
 	_enabled = enabled
 	_path = path
+	if enabled and path == SAVE_PATH and OS.has_feature("web"):
+		var location: JavaScriptObject = JavaScriptBridge.get_interface("location")
+		if location != null:
+			_path = save_path_for_page(str(location.pathname))
 	if _enabled:
 		var result := _config.load(_path)
 		if result != OK and result != ERR_FILE_NOT_FOUND:
 			push_warning("Could not read After Class settings: " + error_string(result))
+
+# GitHub Pages serves the live game and every PR game on the same origin.
+static func save_path_for_page(pathname: String) -> String:
+	var parts := pathname.trim_suffix("/index.html").split("/", false)
+	if parts.size() >= 3 and parts[-3] == "pr" and parts[-1] == "godot":
+		var number := parts[-2].to_int()
+		if number > 0 and str(number) == parts[-2]:
+			return "user://after_class_pr_%d.cfg" % number
+	return SAVE_PATH
 
 func has_stamp(key: String) -> bool:
 	return _config.get_value("stamps", key, false) == true

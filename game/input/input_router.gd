@@ -20,6 +20,7 @@ var context := Context.CORRIDOR
 
 
 func _ready() -> void:
+	Input.joy_connection_changed.connect(controls.joy_connection_changed)
 	get_window().size_changed.connect(_resize)
 	_resize()
 	if OS.has_feature("web"):

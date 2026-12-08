@@ -25,15 +25,17 @@ The project includes original 1920×1080 pixel-art backgrounds, character sheets
 | Jump | Space, hold for height | South face button (A) | Hold Jump |
 | Throw a pencil | X or J | West face button (X) | Throw |
 | Hold crouch | C | East face button (B) | Hold Duck |
-| Cycle unlocked special | Up/Down or W/S in class | Stick or D-pad up/down | Up/Down |
+| Cycle unlocked special | Up/Down or W/S in class | D-pad up/down, or tilt the left stick deliberately up/down | Up/Down |
 | Use special | V | Right shoulder (RB) | Special |
-| Pause and restart | Escape or P | Start/Menu | ▶ Start, upper left |
-| Progress and statistics | Tab | Back/Select | Menu, upper right |
-| Choose a Pause option | Up/Down, then Space | D-pad or left stick, then A | Tap the option |
+| Open the game menu | Escape or P | Xbox **View**, the left button with two rectangles | ▶ Menu, upper left |
+| Progress and statistics | Tab | Xbox **Menu**, the right button with three lines | Stats, upper right |
+| Choose a menu option | Arrow keys or WASD, then Space | D-pad or left stick in four directions, then A | Tap the option |
 | Toggle fullscreen | F | Pause → Fullscreen on desktop | Pause → Fullscreen |
 | Toggle music and sound | M | North face button (Y) | Pause → Sound |
 
 Sound is on by default and remembers your preference. In a browser, click, tap, or press a keyboard key once to start playback if you're playing on a controller. You can mute it under **Pause → Sound**.
+
+In a classroom, tilt the left stick at least 70% vertically to switch powers. The vertical component must be at least 1.4 times the horizontal component. Holding the stick switches once. Bring it within 35% of vertical center to rearm. The D-pad, keyboard and touchscreen switch powers with one press. In two-column menus, left and right move across columns. A shorter column selects its closest available row.
 
 Desktop fullscreen is borderless. The native Pause menu also has **Quit game**. In a browser, use a click, tap, or **F** to enter fullscreen because browsers don't accept a controller button as the required gesture.
 The Pause menu shows the game version beneath **RECESS**.
@@ -187,7 +189,11 @@ make serve-site  # Build and preview the staged site
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs the headless Godot playthroughs for all 45 room/input combinations, an HTTP smoke test of the packaged site under `/school-game/`, and a Chromium test of Web audio. Pull requests run these checks without publishing. Pushes to `master` deploy the tested site. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** once per repository.
+The [publish workflow](.github/workflows/publish.yml) runs all 45 room/input combinations, HTTP checks on the packaged site, and Chromium tests for touch and audio. For a pull request from this repository targeting `master`, a successful run publishes the game and matching source at `https://slawak.github.io/school-game/pr/<number>/`. Open **Play the published build** in the run summary. Further commits update that URL after passing checks. Closing the PR or changing its target away from `master` removes its preview. Fork PRs run the tests and have no deployment permissions.
+
+The project root serves the tested `master` build. The publisher keeps the stable build and open previews on a separate `pages-state` branch, then deploys them together. The first preview also builds the current `master` to populate the root. Each numbered preview has a separate browser save, so restarting a preview leaves the main campaign and other previews intact.
+
+**One-time repository setup.** Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Under **Settings → Environments → github-pages → Deployment branches and tags**, retain the `master` branch rule and add the branch pattern `refs/pull/*/merge`. The publishing job needs write access to Pages and to the `pages-state` branch.
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 

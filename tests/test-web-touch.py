@@ -9,7 +9,7 @@ from pages_server import serve_pages
 
 
 # Ordinary tap positions in browser CSS pixels, independent of Godot input classes.
-# Each profile gives the Math door, Start, Resume, Move right, Jump and Throw.
+# Each profile gives the Math door, Menu, Resume, Move right, Jump and Throw.
 PHONES = {
     (844, 390): [(260, 139), (113, 38), (291, 107), (248, 307), (725, 270), (649, 347)],
     (667, 375): [(177, 134), (36, 36), (208, 103), (166, 295), (625, 260), (552, 333)],
@@ -71,7 +71,7 @@ def play(browser, url, size, points):
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
         page.goto(url)
         page.locator("#status").wait_for(state="detached", timeout=40_000)
-        door, start, resume, right, jump, pencil = points
+        door, menu, resume, right, jump, pencil = points
         # The student walks to the selected door in the corridor before class begins.
         page.touchscreen.tap(*door)
         page.wait_for_timeout(1600)
@@ -81,10 +81,10 @@ def play(browser, url, size, points):
         # input target must both reach well beyond the tiny buttons of the old UI.
         first = (0, (right[0] - 22, right[1]))
         second = (1, (jump[0] + 22, jump[1]))
-        page.touchscreen.tap(start[0] - 18, start[1])
+        page.touchscreen.tap(menu[0] - 18, menu[1])
         touch(client, "touchStart", [first])
         paused = diameters(page, controls)
-        assert max(paused) < 20, (size, "Start should pause the game", paused)
+        assert max(paused) < 20, (size, "Menu should pause the game", paused)
         touch(client, "touchEnd", [])
         page.touchscreen.tap(*resume)
         touch(client, "touchStart", [first])
@@ -100,7 +100,7 @@ def play(browser, url, size, points):
         touch(client, "touchEnd", [])
         assert not errors, errors
         print(f"PASS {width}×{height} touch: pressed diameters {pressed[0]}, {pressed[1]}, "
-              f"{action[2]} CSS pixels; Start, Resume, move+jump, release, move+throw")
+              f"{action[2]} CSS pixels; Menu, Resume, move+jump, release, move+throw")
 
 
 def main(site):

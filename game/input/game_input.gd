@@ -4,7 +4,10 @@ extends RefCounted
 enum Device { KEYBOARD, GAMEPAD, TOUCH }
 
 const ACTIONS: Array[StringName] = [&"left", &"right", &"up", &"down", &"jump", &"throw", &"special", &"crouch", &"pause", &"stats"]
-const BUFFERED: Array[StringName] = [&"jump", &"throw", &"special", &"up", &"down", &"pause", &"stats"]
+const BUFFERED: Array[StringName] = [&"jump", &"throw", &"special", &"left", &"right", &"up", &"down", &"pause", &"stats"]
+const SPECIAL_STICK_ENGAGE := 0.70
+const SPECIAL_STICK_RELEASE := 0.35
+const SPECIAL_VERTICAL_BIAS := 1.4
 const PLAY_BUTTONS: Array[StringName] = [&"left", &"right", &"up", &"down", &"jump", &"throw", &"special", &"crouch"]
 const STAGE_SIZE := Vector2(960, 540)
 const DIRECTIONS: Dictionary[StringName, Vector2] = {
@@ -14,6 +17,7 @@ const DIRECTIONS: Dictionary[StringName, Vector2] = {
 var device := Device.KEYBOARD
 var touch_enabled := true
 var touch_seen := false
+var special_cycle := 0
 
 var portrait := false
 var display_height := STAGE_SIZE.y
@@ -23,6 +27,9 @@ var _last: Dictionary[StringName, bool] = {}
 var _just: Dictionary[StringName, bool] = {}
 var _pending: Dictionary[StringName, bool] = {}
 var _contacts: Dictionary[int, StringName] = {}
+var _left_sticks: Dictionary[int, Vector2] = {}
+var _cycle_latched: Dictionary[int, bool] = {}
+var _pending_digital_cycle := 0
 
 
 func configure_display(output_size: Vector2i) -> void:
@@ -64,9 +71,15 @@ func button_center(action: StringName) -> Vector2:
 
 
 func observe(event: InputEvent) -> void:
-	for action in BUFFERED:
-		if event.is_action_pressed(action):
-			_pending[action] = true
+	if event is InputEventJoypadMotion:
+		if event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y:
+			var stick: Vector2 = _left_sticks.get(event.device, Vector2.ZERO)
+			stick[event.axis] = event.axis_value
+			_left_sticks[event.device] = stick
+	else:
+		for action in BUFFERED:
+			if event.is_action_pressed(action):
+				_buffer_press(action)
 	if event is InputEventScreenTouch:
 		device = Device.TOUCH
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
@@ -83,6 +96,38 @@ func sample() -> void:
 		_just[action] = _pending.has(action) or (active and not _last.get(action, false))
 		_last[action] = active
 	_pending.clear()
+	special_cycle = _sample_stick_cycle()
+	if _pending_digital_cycle != 0:
+		special_cycle = _pending_digital_cycle
+	_pending_digital_cycle = 0
+
+
+func _buffer_press(action: StringName) -> void:
+	_pending[action] = true
+	if action == &"up":
+		_pending_digital_cycle = 1
+	elif action == &"down":
+		_pending_digital_cycle = -1
+
+
+func _sample_stick_cycle() -> int:
+	# Sample X and Y together. A diagonal must return to neutral before it can
+	# become a switch; releasing horizontal movement must not switch a power.
+	var direction := 0
+	for pad in _left_sticks:
+		var stick := _left_sticks[pad]
+		if absf(stick.y) <= SPECIAL_STICK_RELEASE:
+			_cycle_latched.erase(pad)
+		elif absf(stick.y) >= SPECIAL_STICK_ENGAGE and not _cycle_latched.has(pad):
+			_cycle_latched[pad] = true
+			if absf(stick.y) >= SPECIAL_VERTICAL_BIAS * absf(stick.x):
+				direction = 1 if stick.y < 0 else -1
+	return direction
+
+
+func joy_connection_changed(pad: int, _connected: bool) -> void:
+	_left_sticks.erase(pad)
+	_cycle_latched.erase(pad)
 
 
 func held(action: StringName) -> bool:
@@ -106,6 +151,7 @@ func suppress_menu_confirm() -> void:
 func reset_contacts() -> void:
 	_contacts.clear()
 	_pending.clear()
+	_pending_digital_cycle = 0
 
 
 func touch_visible() -> bool:
@@ -136,7 +182,7 @@ func press(id: int, point: Vector2, in_classroom: bool) -> bool:
 		return false
 	_contacts[id] = action
 	if action in BUFFERED:
-		_pending[action] = true
+		_buffer_press(action)
 	return true
 
 
@@ -144,7 +190,7 @@ func drag(id: int, point: Vector2, in_classroom: bool) -> void:
 	if has_contact(id):
 		var action := _hit_button(point, in_classroom)
 		if action != _contacts[id] and action in BUFFERED:
-			_pending[action] = true
+			_buffer_press(action)
 		_contacts[id] = action
 
 

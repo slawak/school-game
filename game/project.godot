@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="After Class"
-config/version="0.7.0"
+config/version="0.7.1"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://art/icon.png"
@@ -67,7 +67,7 @@ throw={
 
 pause={
 "deadzone": 0.22,
-"events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventKey,"physical_keycode":80), Object(InputEventJoypadButton,"device":-1,"button_index":6)]
+"events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventKey,"physical_keycode":80), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
 }
 
 sound={
@@ -87,5 +87,5 @@ crouch={
 
 stats={
 "deadzone": 0.22,
-"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
+"events": [Object(InputEventKey,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":6)]
 }

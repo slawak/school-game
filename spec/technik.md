@@ -19,7 +19,7 @@ Das Spiel nutzt PNG-Hintergründe in 1920 × 1080 und Spritesheets mit drei 128 
 
 ## T-02 Speicherung und Startoptionen
 
-Das Spiel benötigt keine Konten und keine serverseitige Spiellogik. [preferences.gd](../game/data/preferences.gd) speichert die folgenden Werte lokal in einer Godot-`ConfigFile` unter `user://after_class.cfg`.
+Das Spiel benötigt keine Konten und keine serverseitige Spiellogik. [preferences.gd](../game/data/preferences.gd) speichert die folgenden Werte lokal in einer Godot-`ConfigFile` unter `user://after_class.cfg`. Unter `/pr/<Nummer>/godot/` verwendet der Web-Export pro Pull Request die Datei `user://after_class_pr_<Nummer>.cfg`. Dadurch gilt auch ein Zurücksetzen nur für die gerade geöffnete Vorschau.
 
 | Abschnitt | Schlüssel | Standard ohne Speicherwert |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 
 Steam muss beim Hinzufügen und Entfernen geschlossen sein. Die Verknüpfung zeigt auf das unter `build/steam/` entpackte Paket und startet es mit `-- --fullscreen --sound`. Wiederholtes Hinzufügen aktualisiert den Build ohne doppelten Eintrag. Entfernen lässt Paket und Spielstände unverändert.
 
-Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Die geprüfte Site wird von `master` auf GitHub Pages veröffentlicht. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Der Tag muss mit der in `game/project.godot` gesetzten und im Pausenmenü angezeigten Versionsnummer übereinstimmen. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
+Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Der geprüfte Stand von `master` steht im Projektstamm. Für Pull Requests aus demselben Repository mit Ziel `master` veröffentlicht der Workflow unter `/pr/<Nummer>/` eine spielbare Vorschau mit passendem Quellarchiv. Neue Commits aktualisieren sie nach bestandenen Tests. Schließen oder Ändern des Zielbranches entfernt sie. Der Branch `pages-state` hält die geprüften Archive für die gemeinsame Veröffentlichung. Die GitHub-Umgebung `github-pages` benötigt die Branchregeln `master` und `refs/pull/*/merge`. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Der Tag muss mit der in `game/project.godot` gesetzten und im Pausenmenü angezeigten Versionsnummer übereinstimmen. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
 
 Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der Web-Export erzeugt daraus das Favicon und das Apple-Touch-Icon für die Spielseite und die vorgeschaltete Website. Windows und macOS übernehmen es als App-Icon. Unter Linux dient es als Fenstericon und liegt zusätzlich als `after-class.png` im ZIP für Steam- oder Desktop-Verknüpfungen.
 
@@ -57,6 +57,7 @@ Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der We
 
 - `make test` startet einen Headless-Durchlauf. Der Testtreiber geht die konfigurierte Raumliste durch und wechselt von Raum zu Raum zwischen Tastatur, Touch und Gamepad.
 - `make test-matrix` startet je Eingabemethode einen Durchlauf durch alle konfigurierten Räume. Bei 15 Räumen ergibt das 45 Kombinationen. Der Treiber sendet normale Eingaben und prüft unter anderem Medien, Pause, Touch-Sichtbarkeit, Bewegung beim Springen, mindestens zwei Angriffsarten und verdiente Stempel. Spielerspeicher werden im QA-Modus nicht gelesen oder geschrieben.
+- `python3 tests/test-pages-snapshots.py` prüft das Zusammensetzen von Stammseite und mehreren PR-Vorschauen, das Aufräumen geschlossener PRs und verspätet eintreffende Builds.
 - `make test-pages` prüft die aufgebaute Site per HTTP unter `/school-game/`, einschließlich WebAssembly-Laufzeit, Spielpaket und Quell-ZIP.
 - `make test-web-audio` startet denselben Web-Export mit Playwright in Chromium. Der Test zählt die Wiedergabestarts der Flurmusik nach einer ersten Geste und prüft, dass sie nicht ohne Zustandswechsel neu startet. Er prüft auch Pause, Fortsetzen und Ton aus/an.
 - `make test-web-touch` prüft den Export in Chromium im Hoch- und Querformat. Der Test drückt mit zwei Fingern neben die Tastenmitte und kontrolliert unter anderem, dass das Loslassen von Springen die Bewegung nicht beendet.

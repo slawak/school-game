@@ -118,7 +118,10 @@ func _physics_process(dt: float) -> void:
 		_refresh()
 		return
 	if paused:
-		menu.move_selection(int(controls.pressed(&"down")) - int(controls.pressed(&"up")))
+		menu.move_selection(
+			int(controls.pressed(&"right")) - int(controls.pressed(&"left")),
+			int(controls.pressed(&"down")) - int(controls.pressed(&"up"))
+		)
 		if controls.pressed(&"jump"):
 			menu.confirm(false)
 		elif controls.pressed(&"throw"):
