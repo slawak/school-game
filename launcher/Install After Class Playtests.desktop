@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install After Class Playtests
+Comment=Install the native Steam Deck playtest launcher
+Icon=applications-games
+Exec=sh -c "test -f \\"\\$1\\" && exec sh \\"\\$(dirname -- \\"\\$1\\")/Install Playtests.sh\\"; exec kdialog --msgbox \\"In the extracted folder, run Install Playtests.sh.\\"" sh %k
+Terminal=false
+StartupNotify=false
+Categories=Game;

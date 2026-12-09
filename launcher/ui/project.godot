@@ -1,0 +1,20 @@
+config_version=5
+
+[application]
+config/name="After Class Playtests"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://picker.tscn"
+run/max_fps=30
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/window_width_override=1024
+window/size/window_height_override=640
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.055, 0.102, 0.106, 1)

@@ -11,6 +11,8 @@ The [upstream GitHub Pages site](https://slawak.github.io/school-game/) follows 
 - **[Desktop and Web downloads](https://github.com/slawak/school-game/releases)** — Linux/Steam Deck, Windows, macOS, and a self-contained browser export.
 - **[Published upstream source](https://slawak.github.io/school-game/after-class-source.zip)** — the version deployed from master.
 
+On Steam Deck, **After Class Playtests** lets you download and play a tagged release or a native PR build from one Gaming Mode tile. If you already use `make steam-add`, the official release in the launcher uses your current campaign. Follow the [Steam Deck migration and updater guide](docs/steam-deck-launcher.md).
+
 Stamps and preferences are stored locally on the device or in the browser. Private browsing and clearing site data can remove progress. There are no accounts or server-side game logic.
 
 The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The new spaces have their own scenery and characters. The score reuses the school’s existing looping themes, with ten cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
@@ -98,6 +100,7 @@ Run the commands from the project root in a terminal. On Steam Deck, use **Konso
 | `make run-desktop` | `unzip`. If the local release ZIP needs building, also install the **Godot 4.7 editor**, its matching template for your OS, and **Python 3**. |
 | `make steam-add`, `make steam-remove` | **Steam** and **Python 3**. Adding also needs the Godot editor and matching local export template if the ZIP needs building. On Windows, use an **MSYS2** shell with native Windows Python and Godot on PATH. |
 | `make desktop` | The **Godot 4.7 editor**, matching **Linux x86-64, Windows x86-64, and macOS export templates**, and **Python 3**. CI uses Godot 4.7.2. |
+| `make linux`, `make launcher-package` | The **Godot 4.7 editor**, the matching **Linux x86-64 export template**, and **Python 3**. These produce the game ZIP and launcher ZIP respectively. |
 | `make web` | The **Godot 4.7 editor** and **Web export templates that match its exact version**. Verified with Godot 4.7.2. |
 | `make serve-web` | The Web build requirements, **Python 3** for the local server, and a **WebGL 2** browser to play. |
 | `make site`, `make serve-site` | The Web build requirements and **Python 3**. |
@@ -128,6 +131,8 @@ Choose `--fullscreen` or `--windowed`, `--sound` or `--no-sound`, and `--touch-c
 `make run-desktop` uses the ZIP in `build/release/`. If it is missing or out of date, Make exports only the package for your OS. It extracts the ZIP to a temporary directory, runs the bundled executable, then cleans up when the game exits.
 
 ### Add to Steam on Deck or Windows
+
+Use these commands for a Steam shortcut that launches a particular source checkout. For tagged releases and native PR updates from Gaming Mode, follow the [one-time launcher installation](docs/steam-deck-launcher.md#install-once-in-desktop-mode).
 
 Sign in to Steam once, then quit it completely using **Steam → Exit**. On the Deck, run the commands from **Konsole in Desktop Mode**. On Windows, use **MSYS2** and add `PYTHON=python` to the commands if your native Windows Python is named `python` rather than `python3`.
 
@@ -166,6 +171,7 @@ Run `make assets` with Python 3, Pillow, DejaVu Sans Mono Bold, and FFmpeg with 
 | Jumping, attacks, and hit detection | `game/classroom/student.gd`, `teacher.gd`, `projectile.gd`, and `classroom.gd` |
 | World rendering, music, and the interface | `game/art/`, `game/classroom/classroom_view.gd`, `game/audio/sound.gd`, and `game/ui/` |
 | Controls and saves | Godot's Project Settings → Input Map, `game/input/`, and `game/data/preferences.gd` |
+| Steam Deck launcher, install and update sources | `launcher/ui/`, `launcher/install.py`, and `launcher/service.py` |
 
 To add a room, duplicate a `.tres` from `game/data/` and insert it in the root scene's ordered Rooms list. Assign a unique stable stamp key, a floor index and a door position on that floor. Set its weakness, resistance, reward, theme and artwork. Place four pupil stations along a continuous floor with raised furnishings, and keep both checkpoints clear. Pair three entries in `boss_moves` with three captions in `attack_names`, in the same order. Only human room clears grant ranks.
 
@@ -189,15 +195,17 @@ make serve-site  # Build and preview the staged site
 
 ## GitHub Pages and releases
 
-The [publish workflow](.github/workflows/publish.yml) runs all 45 room/input combinations, HTTP checks on the packaged site, and Chromium tests for touch and audio. For a pull request from this repository targeting `master`, a successful run publishes the game and matching source at `https://slawak.github.io/school-game/pr/<number>/`. Open **Play the published build** in the run summary. Further commits update that URL after passing checks. Closing the PR or changing its target away from `master` removes its preview. Fork PRs run the tests and have no deployment permissions.
+The [publish workflow](.github/workflows/publish.yml) runs all 45 room/input combinations, HTTP checks on the packaged site, and Chromium tests for touch and audio. Eligible PRs come from branches in the same repository and target the default branch, directly or through a chain of open PRs. After checks pass, the run summary links to the numbered Pages preview at `<project Pages URL>/pr/<number>/`. Subsequent commits update that URL. Closing a PR or moving it outside the eligible chain removes its online preview. Fork PRs receive read-only checks.
+
+The project’s `playtests.json` lists eligible PRs with a tested Linux game package, including the PR number and commit. Each new-style preview also publishes `pr/<number>/after-class-launcher-linux-x86_64.zip` so Deck users can install the launcher before a tag includes it. A PR built by the earlier Web-only workflow can keep its Web preview and joins the native list after a successful build with the new workflow.
 
 The project root serves the tested `master` build. The publisher keeps the stable build and open previews on a separate `pages-state` branch, then deploys them together. The first preview also builds the current `master` to populate the root. Each numbered preview has a separate browser save, so restarting a preview leaves the main campaign and other previews intact.
 
-**One-time repository setup.** Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Under **Settings → Environments → github-pages → Deployment branches and tags**, retain the `master` branch rule and add the branch pattern `refs/pull/*/merge`. The publishing job needs write access to Pages and to the `pages-state` branch.
+**One-time repository setup.** Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Under **Settings → Environments → github-pages → Deployment branches and tags**, allow the default branch (`master` upstream) and the branch pattern `refs/pull/*/merge`. The publishing job needs write access to Pages and to the `pages-state` branch.
 
 To reproduce the web checks and archives locally, run `make test-matrix release-assets`. The site is staged in `build/pages/`, and the Web and source ZIPs are in `build/release/`. Add `desktop` to also build the three native ZIPs. To play the extracted Web ZIP, run `python3 -m http.server 8000 --bind 127.0.0.1` from its extracted folder and open `http://127.0.0.1:8000/`.
 
-To publish a release, update `config/version` in `game/project.godot`, tag the tested commit on `master` with the matching `vMAJOR.MINOR.PATCH` version, and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled.
+To publish a release, update `config/version` in `game/project.godot`, tag the tested commit on `master` with the matching `vMAJOR.MINOR.PATCH` version, and push the tag. The workflow builds all three desktop ZIPs, runs a headless playthrough from the Linux ZIP, and attaches the desktop, launcher, Web, and editable source ZIPs once the checks pass. The release does not depend on Pages being enabled. The native launcher uses GitHub's latest published release for its release row. Merging a PR alone leaves that row on the existing tag.
 
 ```sh
 git tag -a v0.1.1 -m "After Class v0.1.1"
@@ -212,6 +220,7 @@ git push origin v0.1.1
 - `make test-web-audio` runs the staged game in headless Chromium and checks that hall music starts once after a click, keeps playing without restarting, and responds to pause and mute. In a Python virtual environment, install the test dependencies with `python -m pip install -r tests/requirements-web.txt` and the browser with `python -m playwright install --no-shell chromium`. Run Make with the same Python environment.
 - `make test-web-touch` plays the exported game in Chromium at two landscape phone sizes and one portrait size. It taps away from the button centers, checks a simultaneous move and jump, releases one finger, and throws while moving. It uses the same browser test environment as the audio check.
 - `make test-steam` checks shortcut creation, updates, removal and package extraction with a temporary Steam profile.
+- `make test-launcher` checks the Deck install, release and PR selection, source changes, interrupted downloads, offline play and launch handoff with disposable configuration and saves.
 
 For a fast edit–play loop, change one room resource or script, run `make run` and enter the room from an existing save. Run `make test` before rebuilding the Web edition. Use `make test-matrix` after changing inputs or progression. The headless tests isolate player saves.
 

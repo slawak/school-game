@@ -73,7 +73,7 @@ def copy_checked(source, destination, expected):
         raise ValueError(f"Checksum mismatch: {destination.name}")
 
 
-def install(root, desktop=False):
+def install(root, desktop=False, linux=False):
     editor_path = root / "bin" / "godot"
     template_path = root / "share" / "godot" / "export_templates" / f"{VERSION}.stable"
     editor_path.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +90,11 @@ def install(root, desktop=False):
 
         # Fetch only the necessary entries from the full multi-platform archive.
         archive_url = DOWNLOAD + f"Godot_v{VERSION}-stable_export_templates.tpz"
-        templates = WEB_TEMPLATES | DESKTOP_TEMPLATES if desktop else WEB_TEMPLATES
+        templates = dict(WEB_TEMPLATES)
+        if desktop:
+            templates.update(DESKTOP_TEMPLATES)
+        elif linux:
+            templates["linux_release.x86_64"] = DESKTOP_TEMPLATES["linux_release.x86_64"]
         with RemoteArchive(archive_url) as remote, ZipFile(remote) as archive:
             for name, checksum in templates.items():
                 print(f"Downloading {name}", flush=True)
@@ -104,5 +108,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--desktop", action="store_true", help="also install desktop release templates")
+    parser.add_argument("--linux", action="store_true", help="also install just the native Linux release template")
     args = parser.parse_args()
-    install(args.root, desktop=args.desktop)
+    install(args.root, desktop=args.desktop, linux=args.linux)

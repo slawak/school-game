@@ -1,0 +1,59 @@
+# Switch your Steam Deck to After Class Playtests
+
+**After Class Playtests** is one Gaming Mode tile for the latest tagged release and native Linux builds of individual pull requests. This guide uses the Steam client included with SteamOS. The release from `slawak/school-game` uses the campaign you already play through the **After Class** tile installed by `make steam-add`. You can keep both tiles while trying the launcher.
+
+## Install once in Desktop Mode
+
+1. Finish your current game. Use **Steam → Power → Switch to Desktop**.
+2. Download **`after-class-launcher-linux-x86_64.zip`**. For a release, look for **Steam Deck launcher (Linux x86-64)** under **Assets** on the [upstream releases page](https://github.com/slawak/school-game/releases). Older releases may contain just the game ZIP. To try the launcher before a tag includes it, open the successful PR's **Actions** run summary and choose **Download the Steam Deck launcher**. The PR download is at `<project Pages URL>/pr/<number>/after-class-launcher-linux-x86_64.zip`.
+3. Open Downloads in Dolphin, choose **Extract** for the ZIP and open the extracted folder. Keep its contents together during installation.
+4. In the desktop Steam client, choose **Steam → Exit**. This one-time step lets the installer register the new shortcut. Closing the Steam window alone can leave it running in the system tray.
+5. In Dolphin, double-click **Install After Class Playtests.desktop**. If KDE asks, allow it to run. If the desktop entry cannot start the installer, choose **Run in Konsole** on **Install Playtests.sh** in the same folder. Both start the same installer. If several Steam profiles appear, select the numeric account ID you use in Gaming Mode.
+6. Choose **Return to Gaming Mode**. Under **Library → Non-Steam**, open **After Class Playtests**. Leave forced Proton compatibility off for this native Linux program.
+7. Select **Latest release** and **Download & Play**. Open the in-game **Stats** and check your room stamps against your old installation. The regular release reads the existing native save directly. A PR starts with its own progress.
+
+The launcher bundles its Godot runtime and uses system Python 3 for downloads and installation. Routine updates run in Gaming Mode. You can delete the downloaded ZIP and its extracted folder after the shortcut is working.
+
+## Play or update with the controller
+
+Use the D-pad or left stick to highlight a release or PR. Press **A** to perform its main action, or tap the row. **B** goes back from settings or closes the launcher from the build list.
+
+| What the launcher shows | What you can do |
+| --- | --- |
+| **Download & Play** | Install this build for the first time and launch it. |
+| **Play** | Launch the copy already installed on the Deck. |
+| **Update & Play** | Download the new release tag or tested PR commit. To keep playing the current build, move right and select **Play installed**. |
+| Offline, or a PR has closed | Select a previously installed build and play it. Choose **Use installed builds** to skip a slow catalog refresh. Internet access is needed for a first download. |
+
+When reporting a problem with a PR, include its number and the short commit shown in the launcher. New pushes can replace the build under the same PR number. Merging a PR does not publish a release. The release row changes when the repository publishes a new tagged release.
+
+The launcher checks the package checksum before activating an update. If a download is interrupted or the package fails verification, **Play installed** opens the earlier installation. Quitting the game returns you to Steam.
+
+## Saves and the old Steam tile
+
+| Build you open | Campaign and preferences it uses |
+| --- | --- |
+| Old **After Class** tile and **Latest release** from `slawak/school-game` | Same native Godot save under the current Linux account. You can use the old tile to return to the checkout build. |
+| PR from any source | Separate save for that repository and PR number. New commits on that PR continue the same campaign. |
+| Release from another source | Separate save for that repository. Switching back to the original source restores access to the original campaign. |
+
+When you're happy with the switch, you may remove **only the old shortcut** through its Steam **Manage → Remove non-Steam game from your library** menu. Keep the checkout if you still develop on the Deck. Installing, updating or removing a shortcut does not require deleting a save.
+
+## Change the upstream repository
+
+On first launch the installer ZIP defaults to the repository that built it. To switch, open **Settings**, enter a public GitHub repository as `owner/repo`, then choose **Save source**. Use **Steam + X** for the Deck's on-screen keyboard. Both release and PR choices now come from the selected repository. Choose a repository whose native builds you intend to run.
+
+A compatible repository publishes `after-class-linux-x86_64.zip` with its release and provides the PR index generated by this project's workflow. The optional **preview index URL** is the HTTPS URL of the actual `playtests.json` file. Leave it empty for standard GitHub Pages or supply it for a custom domain. The same setting is available in `~/.config/after-class-launcher/config.ini` (or `$XDG_CONFIG_HOME/after-class-launcher/config.ini`).
+
+```ini
+[source]
+repository = slawak/school-game
+```
+
+Changing the source preserves previous downloads and campaigns. Repository-specific game data lives under `${XDG_DATA_HOME:-~/.local/share}/after-class-launcher/repos/`.
+
+## Refresh the launcher itself or repair a missing tile
+
+Game updates use **Update & Play**. To update the launcher software, download a newer **launcher ZIP** and repeat the one-time installation steps. Reinstalling at its permanent location keeps your installed games, saves and source setting.
+
+If automatic shortcut registration is unavailable, run `python3 install.py --files-only` from the extracted folder. In desktop Steam choose **Games → Add a Non-Steam Game to My Library → Browse**. Select the installed `~/.local/share/after-class-launcher/app/launch.py` (or `$XDG_DATA_HOME/after-class-launcher/app/launch.py`), choose **All Files** if needed, and name it **After Class Playtests**. Select the permanent copy so deleting Downloads later won't break the shortcut. For automatic registration against a custom Steam installation, use `python3 install.py --help` for the Steam directory and user options.
