@@ -64,6 +64,12 @@ func record_event(key: String) -> void:
 	if key in COUNTERS:
 		_set_value("stats", key, stat(key) + 1)
 
+func intro_seen() -> bool:
+	return _config.get_value("campaign", "intro_seen", false) == true
+
+func mark_intro_seen() -> void:
+	_set_value("campaign", "intro_seen", true)
+
 func reset_campaign() -> void:
 	for section: String in ["campaign", "stats", "stamps"]:
 		if _config.has_section(section):

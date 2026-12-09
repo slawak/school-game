@@ -196,6 +196,9 @@ def effects():
         cues[name] = [(i * .13, .15 if i < len(melody) - 1 else .36, pitch(note), pitch(note), .46, "pulse")
                       for i, note in enumerate(melody)]
         cues[name].extend([(0, .24, 131, 131, .30, "triangle"), (.26, .48, 196, 196, .28, "triangle")])
+    cues["defeat"] = [(0, .24, 440, 220, .40, "triangle"), (.19, .32, 196, 74, .36, "square")]
+    cues["return"] = [(0, .11, 330, 330, .32, "triangle"), (.10, .15, 495, 495, .36, "pulse"),
+                      (.24, .20, 660, 660, .31, "triangle")]
     for seed, (name, notes) in enumerate(cues.items()):
         mix = Mix(max(start + length for start, length, *_ in notes) + .026, seed)
         for start, length, hz, end, gain, shape in notes:

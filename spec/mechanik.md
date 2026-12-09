@@ -16,6 +16,8 @@ Die Raumgeometrie besitzt einen durchgehenden, tragfähigen Boden. Tische, Stüh
 
 Raumeintritt, erste Begegnung und Schlusskampf sind voneinander unterscheidbare Zustände. Schaden führt zu einer kurzen Schonzeit. Bei Niederlage wird der Abschnitt an seinem Checkpoint wiederholt. Ein Rückzug ins Treppenhaus gewährt keine neue Heilung, keinen Stempel und keinen Rang. Eine Wiederholung darf denselben Raumgewinn nicht erneut verleihen.
 
+Nach einer Niederlage pausiert der Kampf für 0,65 Sekunden, dann kehrt die Spielfigur mit voller Gesundheit zum Kontrollpunkt zurück. Im Bosskampf beginnt dabei die aktuelle Begegnung erneut.
+
 ## M-04 Kampf
 
 Vor den Begegnungen bewegen sich infizierte Schüler verschiedener Altersgruppen durch den Raum. Sport-, Wissenschafts-, Musik- und Theatergruppen unterscheiden sich sichtbar und in ihrem Verhalten. Die Raumleitung bewegt sich beim Kampf. Sie wechselt zwischen sichtbar angekündigten Gefahrenphasen mit stark reduziertem Schaden und Zeitfenstern, in denen Gegenangriffe lohnen. Muster, Symbol, Beschriftung oder Animation müssen die Phase auch ohne Farberkennung erkennbar machen.
@@ -23,6 +25,8 @@ Vor den Begegnungen bewegen sich infizierte Schüler verschiedener Altersgruppen
 Die Leitung jedes Raums erhält drei thematisch passende Angriffe. Der Schlusskampf beginnt mit einem anderen Angriff als das erste Treffen. Ein Sprung mit Bodenwellen, ein Ansturm, ein zurückkehrendes Geschoss und ein markierter Gefahrenstreifen verlangen unterschiedliche Reaktionen. Bereits beim Ausholen sollen Spieler erkennen können, welche Stelle gefährlich wird.
 
 Die drei Kräfte sind Naturwissenschaft, Kunst und Geisteswissenschaften sowie Sport. Ein erster Sieg über eine menschliche Raumleitung schaltet genau eine Kraft frei oder erhöht ihren Rang. Hoch/Runter überspringt gesperrte Kräfte; eine eigene Taste löst die gewählte Aktion aus. Die Standardbleistifte funktionieren auch zu Beginn ohne Kraft. Eine Schwäche erhöht und eine Resistenz reduziert den Schaden; auch die ungünstigste Kombination trifft. Ein Schild ist keine vollständige Immunität. Der Zwischenkampf endet mit Flucht, der Endkampf mit Heilung bzw. mit dem Sieg über die Aliens.
+
+Im Endkampf hat der Alien Core 24 Trefferpunkte. Bei 16 und 8 Punkten wechseln Schwäche und Resistenz jeweils zur nächsten Disziplin. Das HUD zeigt beide an und markiert die Schwellen im Lebensbalken.
 
 ## M-05 Pause, Anzeigen und Rückmeldung
 

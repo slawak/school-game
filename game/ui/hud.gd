@@ -17,6 +17,7 @@ var _floor := ""
 var _prompt := ""
 var _gear := ""
 var _reward_notice := ""
+var intro_visible := false
 var term_notice_visible := false
 
 
@@ -80,9 +81,12 @@ func _draw_classroom(accent: Color) -> void:
 		draw_rect(Rect2(332, 13, 527, 55), Paint.INK)
 		Paint.label(self, Vector2(343, 35), "%s · %s" % [phase_label, _classroom.data.teacher_name], 17)
 		Paint.label(self, Vector2(772, 35), shield, 14, Color("#ffcc83") if teacher.guarded else Color("#95e4bf"))
-		Paint.label(self, Vector2(343, 58), "Weak: %s    ·    Resists: %s" % [DISCIPLINES[_classroom.data.weakness], DISCIPLINES[_classroom.data.resistance]], 15)
+		Paint.label(self, Vector2(343, 58), "Weak: %s    ·    Resists: %s" % [DISCIPLINES[_classroom.weakness()], DISCIPLINES[_classroom.resistance()]], 15)
 		draw_rect(Rect2(332, 66, 527, 5), Paint.INK.lightened(0.2))
 		draw_rect(Rect2(332, 66, 527 * clampf(float(teacher.hp) / maxf(1, teacher.max_hp), 0, 1), 5), accent)
+		if _classroom.data.is_alien and _classroom.stage == "final":
+			for threshold: float in [1.0 / 3, 2.0 / 3]:
+				draw_rect(Rect2(332 + roundf(527 * threshold), 65, 2, 7), Paint.TEXT)
 	if _classroom.toast_time > 0:
 		Paint.chip(self, Rect2(300, 75, 360, 32), _classroom.toast, 15)
 	if not _gear.is_empty():
@@ -108,8 +112,12 @@ func _draw_corridor() -> void:
 		Paint.chip(self, Rect2(334, 16, 525, 37), story, 15)
 		if not _reward_notice.is_empty():
 			Paint.chip(self, Rect2(262, 76, 436, 32), _reward_notice, 16)
+		elif intro_visible:
+			_story_card("FIRST BELL", "The intercom crackles. Everyone repeats the same word.",
+					"Only your lab partner left a note: start the cure in Math.")
 		elif term_notice_visible:
-			Paint.chip(self, Rect2(321, 76, 318, 35), "%d / %d rooms cured" % [_stamps, _stamp_total], 18)
+			_story_card("LAST BELL", "The attic goes quiet. Downstairs, someone misses a note.",
+					"Then the whole music room laughs. They are themselves again.")
 	var help := _prompt
 	if help.is_empty():
 		help = "Walk to a classroom" if _nearby == null else "Enter " + _nearby.subject
@@ -117,6 +125,13 @@ func _draw_corridor() -> void:
 		Paint.middle(self, Vector2(480, 599), help, 32)
 	else:
 		Paint.chip(self, Rect2(310, 419, 340, 32), help, 16)
+
+
+func _story_card(title: String, first: String, second: String) -> void:
+	draw_rect(Rect2(164, 75, 632, 88), Paint.INK)
+	Paint.middle(self, Vector2(480, 98), title, 18, Color("#FFDC9D"))
+	Paint.middle(self, Vector2(480, 124), first, 17)
+	Paint.middle(self, Vector2(480, 147), second, 17)
 
 
 func _draw_input_hint() -> void:

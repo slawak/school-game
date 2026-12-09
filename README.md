@@ -2,6 +2,8 @@
 
 Aliens in the attic have infected the school. Trace their signal through 15 rooms, cure classmates and recover the staff's abilities. The last encounter is with the aliens themselves.
 
+**First Bell** introduces a fresh campaign in the corridor. You can move immediately. In the attic finale, the Alien Core has 24 HP. At 16 and 8 HP its weakness and resistance rotate to the next discipline. Watch the HUD, then use Up or Down to select a matching special. A resisted special still deals damage. Defeat plays a falling tone, followed by a rising cue when you regain control at the checkpoint. Winning the final encounter brings you back to the corridor for **Last Bell**.
+
 To play locally, extract the Web ZIP into an empty folder and run `python3 -m http.server 8000 --bind 127.0.0.1` there. Open **http://127.0.0.1:8000/**. Python serves static files. The browser runs the game and saves progress. To serve an editable checkout, run `make serve-site` with Godot and its matching Web export templates installed.
 
 ## Published upstream game
@@ -15,7 +17,7 @@ On Steam Deck, **After Class Playtests** lets you download and play a tagged rel
 
 Stamps and preferences are stored locally on the device or in the browser. Private browsing and clearing site data can remove progress. There are no accounts or server-side game logic.
 
-The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The new spaces have their own scenery and characters. The score reuses the school’s existing looping themes, with ten cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
+The project includes original 1920×1080 pixel-art backgrounds, character sheets with 128×160 frames, and 44.1 kHz stereo chiptunes. The new spaces have their own scenery and characters. The score reuses the school’s existing looping themes, with twelve cues for gameplay and menus. The MIT license covers the game's code, art, and audio. The distribution includes Godot's license and third-party notices.
 
 ## Controls
 

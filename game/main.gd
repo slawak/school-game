@@ -39,6 +39,7 @@ var _preferences: Preferences
 var _qa_run := false
 var _audio_activated := not OS.has_feature("web")
 var _audio_focused := true
+var _intro_left := 0.0
 var _term_notice_left := 0.0
 var _new_final_clear := false
 var _reward_notice := ""
@@ -51,6 +52,8 @@ func _ready() -> void:
 	_preferences = Preferences.new(not _qa_run)
 	for room in rooms:
 		cleared.append(_preferences.has_stamp(room.stamp_key))
+	if not cleared.has(true) and not _preferences.intro_seen():
+		_begin_intro()
 	_rebuild_powers()
 	equipped = _preferences.equipped()
 	if equipped < 0 or equipped >= ranks.size() or ranks[equipped] == 0:
@@ -131,6 +134,7 @@ func _physics_process(dt: float) -> void:
 				elif phase == Phase.CLASSROOM:
 					_return_to_corridor()
 	else:
+		_intro_left = maxf(0.0, _intro_left - dt)
 		_term_notice_left = maxf(0.0, _term_notice_left - dt)
 		if phase == Phase.CORRIDOR:
 			_reward_time = maxf(0.0, _reward_time - dt)
@@ -144,6 +148,7 @@ func _physics_process(dt: float) -> void:
 func _enter_classroom(index: int) -> void:
 	if phase != Phase.CORRIDOR or paused or not corridor.can_enter(index):
 		return
+	_intro_left = 0.0
 	_term_notice_left = 0.0
 	_reward_time = 0.0
 	_new_final_clear = false
@@ -272,6 +277,11 @@ func _toggle_stats() -> void:
 	menu.open_stats(lines)
 
 
+func _begin_intro() -> void:
+	_intro_left = 8.0
+	_preferences.mark_intro_seen()
+
+
 func _reset_campaign() -> void:
 	if phase == Phase.CLASSROOM:
 		classroom.leave()
@@ -283,6 +293,7 @@ func _reset_campaign() -> void:
 	_term_notice_left = 0.0
 	_new_final_clear = false
 	_preferences.reset_campaign()
+	_begin_intro()
 	phase = Phase.CORRIDOR
 	corridor.configure(rooms, cleared)
 	corridor.restore_floor(0)
@@ -316,6 +327,7 @@ func _refresh() -> void:
 	var near := corridor.nearest_door() if phase == Phase.CORRIDOR else -1
 	var controls := input_router.controls
 	var gear := "Special locked" if equipped < 0 else "%s · Rank %d" % [POWER_NAMES[equipped], ranks[equipped]]
+	_hud.intro_visible = _intro_left > 0
 	_hud.present(controls, classroom if phase == Phase.CLASSROOM else null, rooms[near] if near >= 0 else null,
 			cleared.count(true), rooms.size(), paused, _term_notice_left > 0.0, corridor.floor_title(), corridor.prompt(), gear, _reward_notice if _reward_time > 0 else "")
 	if paused:

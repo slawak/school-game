@@ -178,11 +178,31 @@ func check_damage(room: Classroom) -> bool:
 		var shot := Projectile.new(Vector2.ZERO,Vector2.ZERO,Projectile.Kind.MIST + i, 1)
 		var stronger := Projectile.new(Vector2.ZERO,Vector2.ZERO,shot.kind, 2)
 		var ratio: float = room.hit_power(shot) / (shot.damage() * basic_damage)
-		if i == room.data.weakness and ratio <= 1: return false
-		if i == room.data.resistance and ratio >= 1: return false
-		if i not in [room.data.weakness, room.data.resistance] and not is_equal_approx(ratio,1.0): return false
+		if i == room.weakness() and ratio <= 1: return false
+		if i == room.resistance() and ratio >= 1: return false
+		if i not in [room.weakness(), room.resistance()] and not is_equal_approx(ratio,1.0): return false
 		if room.hit_power(stronger) <= room.hit_power(shot): return false
 	return true
+
+
+func check_alien_retry(room: Classroom) -> bool:
+	if room.teacher.max_hp != 24 or room.teacher.hp != 24: return false
+	for hp: float in [24.0, 16.1, 16.0, 8.1, 8.0, 1.0]:
+		room.teacher.hp = hp
+		var band := 0 if hp > 16 else (1 if hp > 8 else 2)
+		if room.weakness() != (room.data.weakness + band) % 3: return false
+		if room.resistance() != (room.data.resistance + band) % 3 or not check_damage(room): return false
+	var cues := []
+	var capture := func(cue: int) -> void: cues.append(cue)
+	room.cue_requested.connect(capture)
+	room.student.hp = 1
+	room.student.invincible = 0
+	room._hurt(room.student.position - Vector2(0, 12))
+	await drive([], 10)
+	var delayed := room.student.hp == 0 and cues == [Sound.Cue.DEFEAT]
+	await drive([], 32)
+	room.cue_requested.disconnect(capture)
+	return delayed and cues == [Sound.Cue.DEFEAT, Sound.Cue.RETURN] and room.student.hp == room.student.MAX_HP and room.student.position.distance_to(room._checkpoint) < 6 and room.teacher.hp == 24 and room.shield_band() == 0
 
 
 func check_quiet_entrance(room: Classroom) -> bool:
@@ -300,6 +320,9 @@ func clear_class(index: int) -> bool:
 			stages.append(room.stage)
 			previous_stage = room.stage
 			boss_ticks = 0
+			if room.data.is_alien and room.stage == "final" and not await check_alien_retry(room):
+				failure = "Alien shield bands or checkpoint recovery"
+				return false
 		for pupil in room.pupils:
 			pupils_seen[pupil.get_instance_id()] = pupil
 		var actions := course_actions()
@@ -337,6 +360,17 @@ func clear_class(index: int) -> bool:
 				actions.append("crouch")
 		if index > 0 and frame % 45 == 0 and (not room.arena or (first_move.has(room.stage) and (room.stage != "midfight" or teacher_patterns.size() >= 2))):
 			actions.append("special")
+		if room.arena and room.data.is_alien and room.stage == "final":
+			if room.equipped_special != room.weakness() and frame % 3 == 0:
+				actions.append("up")
+			if room.teacher.pattern == ClassroomData.BossMove.SPOTLIGHT and room.teacher.status in ["windup", "attack"]:
+				# Walk clear of the locked beam and hold position until it fades.
+				actions.erase("left")
+				actions.erase("right")
+				if absf(room.student.position.x - room.teacher.target_x) < 60:
+					actions.append("right" if room.teacher.target_x < room.data.teacher_feet.x - 150 else "left")
+			if room.teacher.pattern == ClassroomData.BossMove.STOMP and room.teacher.status == "attack" and room.teacher.feet.y > room_floor - 65 and room.student.is_on_floor():
+				jump_hold = 24
 		var x := room.student.position.x
 		if room.student.is_on_floor() and (actions.has("left") or actions.has("right")):
 			for platform in room.data.platforms:
@@ -644,14 +678,14 @@ func check_reset() -> bool:
 	_tap(game.menu.row(game.menu.options.find(Menu.Option.RESET)).get_center())
 	_tap(game.menu.row(game.menu.options.find(Menu.Option.RESET)).get_center())
 	await drive([],3)
-	return not game.cleared.has(true) and game.ranks == [0,0,0] and game.equipped == -1 and game.corridor.floor_index == 0 and not game.corridor.can_enter(1) and sound == game.sound_on and touch == game.input_router.controls.touch_enabled
+	return game._hud.intro_visible and not game.cleared.has(true) and game.ranks == [0,0,0] and game.equipped == -1 and game.corridor.floor_index == 0 and not game.corridor.can_enter(1) and sound == game.sound_on and touch == game.input_router.controls.touch_enabled
 
 
 func _run() -> void:
 	game = get_parent() as Game
 	print("Agent playthrough started")
 	await drive([], 3)
-	if not _check_phone_targets():
+	if not game._hud.intro_visible or not _check_phone_targets():
 		push_error("FAIL phone controls: " + failure)
 		get_tree().quit(1)
 		return
