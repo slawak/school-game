@@ -79,7 +79,7 @@ def set_string(fields, name, value):
     fields.append((STRING, name, value))
 
 
-def edit_shortcuts(original, exe, add):
+def edit_shortcuts(original, exe, add, *, name=NAME, launch_options=LAUNCH_OPTIONS):
     stream = BytesIO(original)
     root = read_fields(stream)
     shortcuts = field(root, OBJECT, b"shortcuts")
@@ -107,7 +107,7 @@ def edit_shortcuts(original, exe, add):
     if matches:
         entry = shortcuts[matches[0]][2]
     else:
-        appid = crc32(quoted_exe + NAME) | 0x80000000
+        appid = crc32(quoted_exe + name) | 0x80000000
         entry = [(INT32, b"appid", struct.pack("<I", appid))]
         for key, value in (
             (b"IsHidden", 0), (b"AllowDesktopConfig", 1), (b"AllowOverlay", 1),
@@ -125,9 +125,9 @@ def edit_shortcuts(original, exe, add):
         workdir = b'"' + workdir + b'"'
     icon = exe if os.name == "nt" else exe.with_name("after-class.png")
     for key, value in (
-        (b"AppName", NAME), (b"Exe", quoted_exe), (b"StartDir", workdir),
+        (b"AppName", name), (b"Exe", quoted_exe), (b"StartDir", workdir),
         (b"icon", str(icon).encode("utf-8") if icon.is_file() else b""),
-        (b"LaunchOptions", LAUNCH_OPTIONS),
+        (b"LaunchOptions", launch_options),
     ):
         set_string(entry, key, value)
     return write_fields(root)
@@ -177,24 +177,33 @@ def steam_roots():
             yield Path.home() / path
 
 
-def shortcuts_path(root, account):
+def steam_profiles(root):
     userdata = next(
         (p / "userdata" for p in ([Path(root)] if root else steam_roots())
          if (p / "userdata").is_dir()), None,
     )
     if userdata is None:
         raise ValueError("Steam userdata not found. Set STEAM_ROOT to your Steam installation.")
-    profiles = sorted(
-        p.name for p in userdata.iterdir()
+    profiles = {
+        p.name: p / "config" / "shortcuts.vdf" for p in sorted(userdata.iterdir())
         if p.name.isascii() and p.name.isdecimal() and p.name != "0" and (p / "config").is_dir()
-    )
+    }
     if not profiles:
         raise ValueError("No Steam profile found. Sign in to Steam once and exit it.")
+    return profiles
+
+
+def shortcuts_path(root, account):
+    profiles = steam_profiles(root)
     if not account and len(profiles) == 1:
-        account = profiles[0]
+        account = next(iter(profiles))
     if account not in profiles:
         raise ValueError(f"Select a Steam profile with STEAM_USER_ID. Available: {', '.join(profiles)}")
-    return userdata / account / "config" / "shortcuts.vdf"
+    return profiles[account]
+
+
+class SteamRunning(ValueError):
+    """Steam is using its library. Wait before editing shortcuts.vdf."""
 
 
 def check_steam_closed():
@@ -213,7 +222,7 @@ def check_steam_closed():
     else:
         raise ValueError("Use Linux or native Windows Python to manage Steam shortcuts.")
     if running:
-        raise ValueError("Exit Steam completely (Steam > Exit), then rerun the command.")
+        raise SteamRunning("Exit Steam completely (Steam > Exit), then rerun the command.")
 
 
 def replace_file(path, data):
@@ -223,13 +232,11 @@ def replace_file(path, data):
         staged.replace(path)
 
 
-def update_shortcut(path, exe, archive=None):
+def write_shortcut(path, exe, add, *, name=NAME, launch_options=LAUNCH_OPTIONS):
     check_steam_closed()
     original = path.read_bytes() if path.exists() else None
     before = EMPTY if original is None else original
-    if archive:
-        install_package(archive, exe)
-    updated = edit_shortcuts(before, exe, archive is not None)
+    updated = edit_shortcuts(before, exe, add, name=name, launch_options=launch_options)
     if updated != before:
         check_steam_closed()
         if (path.read_bytes() if path.exists() else None) != original:
@@ -238,6 +245,13 @@ def update_shortcut(path, exe, archive=None):
             replace_file(path.with_name("shortcuts.vdf.after-class.bak"), original)
         replace_file(path, updated)
     return updated != before
+
+
+def update_shortcut(path, exe, archive=None):
+    if archive is not None:
+        check_steam_closed()
+        install_package(archive, exe)
+    return write_shortcut(path, exe, archive is not None)
 
 
 def main():

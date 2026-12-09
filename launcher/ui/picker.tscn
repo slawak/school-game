@@ -1,0 +1,165 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://picker.gd" id="1"]
+
+[node name="Picker" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="Stack" type="VBoxContainer" parent="Page"]
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Page/Stack"]
+theme_override_constants/separation = 12
+
+[node name="Brand" type="VBoxContainer" parent="Page/Stack/Header"]
+size_flags_horizontal = 3
+
+[node name="Heading" type="Label" parent="Page/Stack/Header/Brand"]
+theme_override_font_sizes/font_size = 38
+text = "After Class Playtests"
+
+[node name="Source" type="Label" parent="Page/Stack/Header/Brand"]
+unique_name_in_owner = true
+text_overrun_behavior = 3
+
+[node name="Refresh" type="Button" parent="Page/Stack/Header"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+text = "Refresh"
+
+[node name="Settings" type="Button" parent="Page/Stack/Header"]
+unique_name_in_owner = true
+size_flags_vertical = 4
+text = "Settings"
+
+[node name="Library" type="HBoxContainer" parent="Page/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="GamesPanel" type="PanelContainer" parent="Page/Stack/Library"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.08
+
+[node name="Games" type="VBoxContainer" parent="Page/Stack/Library/GamesPanel"]
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Page/Stack/Library/GamesPanel/Games"]
+theme_override_font_sizes/font_size = 25
+text = "Releases and pull requests"
+
+[node name="Scroll" type="ScrollContainer" parent="Page/Stack/Library/GamesPanel/Games"]
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Entries" type="VBoxContainer" parent="Page/Stack/Library/GamesPanel/Games/Scroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="DetailPanel" type="PanelContainer" parent="Page/Stack/Library"]
+size_flags_horizontal = 3
+
+[node name="Detail" type="VBoxContainer" parent="Page/Stack/Library/DetailPanel"]
+theme_override_constants/separation = 15
+
+[node name="Kind" type="Label" parent="Page/Stack/Library/DetailPanel/Detail"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.55,0.83,0.76,1)
+
+[node name="Title" type="Label" parent="Page/Stack/Library/DetailPanel/Detail"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 32
+autowrap_mode = 3
+max_lines_visible = 3
+text_overrun_behavior = 3
+
+[node name="Version" type="Label" parent="Page/Stack/Library/DetailPanel/Detail"]
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Page/Stack/Library/DetailPanel/Detail"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Primary" type="Button" parent="Page/Stack/Library/DetailPanel/Detail"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Installed" type="Button" parent="Page/Stack/Library/DetailPanel/Detail"]
+unique_name_in_owner = true
+visible = false
+text = "Play installed"
+
+[node name="SourcePage" type="PanelContainer" parent="Page/Stack"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+visible = false
+
+[node name="Form" type="VBoxContainer" parent="Page/Stack/SourcePage"]
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Page/Stack/SourcePage/Form"]
+text = "Update source"
+theme_override_font_sizes/font_size = 30
+
+[node name="RepoLabel" type="Label" parent="Page/Stack/SourcePage/Form"]
+text = "GitHub repository (owner/repository)"
+
+[node name="Repository" type="LineEdit" parent="Page/Stack/SourcePage/Form"]
+unique_name_in_owner = true
+placeholder_text = "owner/repository"
+max_length = 150
+
+[node name="IndexLabel" type="Label" parent="Page/Stack/SourcePage/Form"]
+text = "Custom preview index URL (optional)"
+
+[node name="IndexURL" type="LineEdit" parent="Page/Stack/SourcePage/Form"]
+unique_name_in_owner = true
+placeholder_text = "Use this repository’s GitHub Pages index"
+max_length = 2048
+
+[node name="KeyboardHint" type="Label" parent="Page/Stack/SourcePage/Form"]
+text = "On Steam Deck, press Steam + X to open the keyboard."
+
+[node name="Spacer" type="Control" parent="Page/Stack/SourcePage/Form"]
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Save" type="Button" parent="Page/Stack/SourcePage/Form"]
+unique_name_in_owner = true
+text = "Save source"
+
+[node name="Back" type="Button" parent="Page/Stack/SourcePage/Form"]
+unique_name_in_owner = true
+text = "Back"
+
+[node name="Footer" type="HBoxContainer" parent="Page/Stack"]
+theme_override_constants/separation = 16
+
+[node name="Status" type="Label" parent="Page/Stack/Footer"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Cancel" type="Button" parent="Page/Stack/Footer"]
+unique_name_in_owner = true
+text = "Cancel"
+visible = false

@@ -40,6 +40,7 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 | `make run`, `make editor` | Projekt starten bzw. im Godot-Editor öffnen |
 | `make run-desktop` | Paket für die lokale Plattform bei Bedarf bauen und aus einem temporären Verzeichnis starten |
 | `make steam-add`, `make steam-remove` | Das native Paket auf Steam Deck oder Windows als Steam-fremdes Spiel hinzufügen bzw. nur die Verknüpfung entfernen |
+| `make linux`, `make launcher-package` | Linux-Spielpaket bzw. Steam-Deck-Launcher mit Installer für x86-64 bauen |
 | `make web`, `make serve-web` | Browserexport nach `build/godot/` bzw. lokale Vorschau |
 | `make site`, `make serve-site` | Website mit Spiel und Quell-ZIP in `build/pages/` vorbereiten bzw. lokal anzeigen |
 | `make desktop` | Release-ZIPs für Linux/Steam Deck (x86-64), Windows (x86-64) und macOS (Intel/Apple Silicon) |
@@ -49,7 +50,7 @@ Native Starts können nach `--` die Optionen `--fullscreen` oder `--windowed`, `
 
 Steam muss beim Hinzufügen und Entfernen geschlossen sein. Die Verknüpfung zeigt auf das unter `build/steam/` entpackte Paket und startet es mit `-- --fullscreen --sound`. Wiederholtes Hinzufügen aktualisiert den Build ohne doppelten Eintrag. Entfernen lässt Paket und Spielstände unverändert.
 
-Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Der geprüfte Stand von `master` steht im Projektstamm. Für Pull Requests aus demselben Repository mit Ziel `master` veröffentlicht der Workflow unter `/pr/<Nummer>/` eine spielbare Vorschau mit passendem Quellarchiv. Neue Commits aktualisieren sie nach bestandenen Tests. Schließen oder Ändern des Zielbranches entfernt sie. Der Branch `pages-state` hält die geprüften Archive für die gemeinsame Veröffentlichung. Die GitHub-Umgebung `github-pages` benötigt die Branchregeln `master` und `refs/pull/*/merge`. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt zusätzlich die Desktop-Pakete und einen GitHub-Release an. Der Tag muss mit der in `game/project.godot` gesetzten und im Pausenmenü angezeigten Versionsnummer übereinstimmen. Die CI prüft die Archive und startet für getaggte Releases den Linux-Build headless.
+Der [Publish-Workflow](../.github/workflows/publish.yml) prüft Pull Requests und baut Release-Artefakte. Der geprüfte Web-Build von `master` steht im Projektstamm. Ein Pull Request aus demselben Repository kann direkt auf den Standardbranch zielen oder auf den Branch eines weiteren offenen PRs, dessen Kette zum Standardbranch führt. Unter `/pr/<Nummer>/` stehen die geprüfte Web-Vorschau, das passende Quellarchiv und der Deck-Installer. `playtests.json` verweist auf die geprüften Linux-Pakete verfügbarer PRs. Schließen oder Verlassen dieser Kette entfernt die Online-Vorschau. Der Branch `pages-state` hält die geprüften Archive für die gemeinsame Veröffentlichung. Die GitHub-Umgebung `github-pages` benötigt die Branchregeln `master` und `refs/pull/*/merge`. Ein Versions-Tag `vMAJOR.MINOR.PATCH` stößt die Desktop-Pakete und einen GitHub-Release mit Launcher-ZIP an. Der Tag muss mit der in `game/project.godot` gesetzten und im Pausenmenü angezeigten Versionsnummer übereinstimmen. Die CI startet das Linux-Spielpaket für native PR-Vorschauen und Releases headless.
 
 Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der Web-Export erzeugt daraus das Favicon und das Apple-Touch-Icon für die Spielseite und die vorgeschaltete Website. Windows und macOS übernehmen es als App-Icon. Unter Linux dient es als Fenstericon und liegt zusätzlich als `after-class.png` im ZIP für Steam- oder Desktop-Verknüpfungen.
 
@@ -62,8 +63,17 @@ Das [Papierflieger-Icon](../game/art/icon.png) ist das Godot-Projekticon. Der We
 - `make test-web-audio` startet denselben Web-Export mit Playwright in Chromium. Der Test zählt die Wiedergabestarts der Flurmusik nach einer ersten Geste und prüft, dass sie nicht ohne Zustandswechsel neu startet. Er prüft auch Pause, Fortsetzen und Ton aus/an.
 - `make test-web-touch` prüft den Export in Chromium im Hoch- und Querformat. Der Test drückt mit zwei Fingern neben die Tastenmitte und kontrolliert unter anderem, dass das Loslassen von Springen die Bewegung nicht beendet.
 - `make test-steam` prüft das Entpacken sowie das Hinzufügen, Aktualisieren und Entfernen von Verknüpfungen mit einem temporären Steam-Profil.
+- `make test-launcher` prüft Installation, Quellenwechsel, Release- und PR-Pakete, abgebrochene Downloads, Offline-Start und Übergabe an das native Spiel mit temporären Daten.
 - Für Änderungen an Bedienung, Ton oder Darstellung ergänzt ein manueller Test im Desktop- oder Browser-Build die Headless-Prüfungen. Für Touch und Gamepad gehört dazu ein Lauf mit dem betreffenden Eingabegerät.
 
 Die Kampagnentests verwenden isolierte Spielstände, damit Neustart, Abbruch, Schließen und Wiederöffnen des Fortschrittsberichts sowie die Übernahme älterer Stempel gezielt geprüft werden können.
 
 Testquellen sind [playthrough.gd](../game/qa/playthrough.gd), [run-godot-test.sh](../tests/run-godot-test.sh) und [test-pages.py](../tests/test-pages.py).
+
+## T-05 Nativer Steam-Deck-Launcher
+
+Die Steam-Verknüpfung **After Class Playtests** startet eine native Godot-Oberfläche. Einmalig installiert, erlaubt sie das Herunterladen, Aktualisieren und Spielen im Gaming Mode über Controller oder Touchscreen. Der Launcher zeigt den letzten veröffentlichten Release-Tag sowie verfügbare native PR-Builds mit Commit-Kürzel. Ein Merge allein löst kein Update des Release-Eintrags aus. Die [Umstiegsanleitung](../docs/steam-deck-launcher.md) beschreibt die Einrichtung neben der bisherigen Steam-Verknüpfung.
+
+- Die Standardquelle für eine frische Installation ist das Repository, das das Launcher-Paket gebaut hat. Repository und optionale HTTPS-Adresse des Vorschauindexes sind im Launcher änderbar. Beide Kanäle folgen der gewählten Quelle.
+- Der Launcher prüft das Linux-Paket gegen die SHA-256-Prüfsumme und aktiviert es erst nach vollständiger Installation. Bei einem abgebrochenen Update bleibt die vorherige Installation spielbar. Ein bereits installiertes Spiel kann auch offline oder nach dem Schließen seines PRs gestartet werden.
+- Der offizielle Release liest denselben lokalen Spielstand wie die bisherige native Installation. Andere Repositories und die einzelnen PR-Nummern haben getrennte Spielstände. Verschiedene Commits desselben PRs teilen sich den Fortschritt.

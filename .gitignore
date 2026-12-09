@@ -1,4 +1,5 @@
 /build/
 /game/.godot/
+/launcher/ui/.godot/
 /dist/after-class-source.zip
 __pycache__/
