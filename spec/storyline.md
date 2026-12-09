@@ -13,3 +13,5 @@ Beim Raumeintritt ist zunächst nur das Mobiliar zu sehen. Wer über die ersten 
 ## S-03 Ende und Wiedereinstieg
 
 Die Spur führt über Schulleitung und Hausmeister in den Dachboden. Dort beendet der Sieg über die Aliens die Infektion. Der Abschluss ist auch nach erneutem Start am Fortschritt erkennbar. Ein Wiedereinstieg stellt die erreichten Räume, Kräfte und Statistik wieder her. Ein explizit bestätigter Neustart im Pausenmenü beginnt eine neue Kampagne.
+
+„First Bell“ eröffnet eine neue Kampagne mit dem Hinweis auf den Mathematikraum. Nach dem ersten Sieg im Dachboden zeigt „Last Bell“ das Ende der Infektion. Beide Texte stehen im Flur und lassen die Bewegung zu.

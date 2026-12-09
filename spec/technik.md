@@ -15,7 +15,7 @@
 | Tastatur, Gamepad, Touch und sofortige Browsergesten | [project.godot](../game/project.godot), [input_router.gd](../game/input/input_router.gd), [game_input.gd](../game/input/game_input.gd) |
 | Weltansicht, HUD, Menüs und Ton | [classroom_view.gd](../game/classroom/classroom_view.gd), [art](../game/art/), [ui](../game/ui/), [sound.gd](../game/audio/sound.gd) |
 
-Das Spiel nutzt PNG-Hintergründe in 1920 × 1080 und Spritesheets mit drei 128 × 160 großen Einzelbildern. Musik und Effekte sind Ogg Vorbis. Die Musik läuft in Schleife, die zehn kurzen Effekte nicht.
+Das Spiel nutzt PNG-Hintergründe in 1920 × 1080 und Spritesheets mit drei 128 × 160 großen Einzelbildern. Musik und Effekte sind Ogg Vorbis. Die Musik läuft in Schleife, die zwölf kurzen Effekte nicht.
 
 ## T-02 Speicherung und Startoptionen
 
@@ -77,3 +77,5 @@ Die Steam-Verknüpfung **After Class Playtests** startet eine native Godot-Oberf
 - Die Standardquelle für eine frische Installation ist das Repository, das das Launcher-Paket gebaut hat. Repository und optionale HTTPS-Adresse des Vorschauindexes sind im Launcher änderbar. Beide Kanäle folgen der gewählten Quelle.
 - Der Launcher prüft das Linux-Paket gegen die SHA-256-Prüfsumme und aktiviert es erst nach vollständiger Installation. Bei einem abgebrochenen Update bleibt die vorherige Installation spielbar. Ein bereits installiertes Spiel kann auch offline oder nach dem Schließen seines PRs gestartet werden.
 - Der offizielle Release liest denselben lokalen Spielstand wie die bisherige native Installation. Andere Repositories und die einzelnen PR-Nummern haben getrennte Spielstände. Verschiedene Commits desselben PRs teilen sich den Fortschritt.
+
+Niederlage und Rückkehr zum Kontrollpunkt haben jeweils einen eigenen Klang.

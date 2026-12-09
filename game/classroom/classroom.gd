@@ -17,6 +17,9 @@ const View = preload("res://classroom/classroom_view.gd")
 const ViewSettings = preload("res://data/view_settings.gd")
 const SPECIAL_NAMES := ["Antidote mist", "Resonance chord", "Relay ball"]
 
+const ALIEN_HP := 24.0
+const RETRY_DELAY := 0.65
+
 @onready var student: Student = $Student
 @onready var _geometry: Node2D = $Geometry
 @onready var _view: View = $View
@@ -34,6 +37,7 @@ var toast_time := 0.0
 var equipped_special := -1
 var special_ranks: Array[int] = [0,0,0]
 var special_cooldown := 0.0
+var _retry_left := 0.0
 var _checkpoint := Vector2.ZERO
 var _stage_timer := 0.0
 var _clock := 0.0
@@ -49,6 +53,7 @@ func enter(room_data: ClassroomData, ranks: Array[int] = [], equipped := -1) -> 
 		special_ranks[i] = maxi(0,ranks[i]) if i < ranks.size() else 0
 	equipped_special = equipped if equipped >= 0 and equipped < 3 and special_ranks[equipped] > 0 else -1
 	if equipped_special < 0: _cycle(1,false)
+	_retry_left = 0.0
 	stage = "approach"
 	arena = false
 	finishing = false
@@ -78,6 +83,13 @@ func step(dt: float, controls: GameInput) -> void:
 	_clock += dt
 	toast_time = maxf(0, toast_time-dt)
 	special_cooldown = maxf(0, special_cooldown-dt)
+	if _retry_left > 0:
+		_retry_left = maxf(0, _retry_left - dt)
+		if _retry_left == 0:
+			_respawn()
+			camera_x = clampf(student.position.x-345,0,maxf(0,data.world_width-ViewSettings.SIZE.x))
+		_render()
+		return
 	if finishing:
 		_stage_timer -= dt
 		if _stage_timer <= 0: finished.emit()
@@ -87,7 +99,7 @@ func step(dt: float, controls: GameInput) -> void:
 		_cycle(controls.special_cycle)
 	student.step(dt,controls.motion().x,controls.pressed(&"jump"),controls.held(&"jump"),data.world_width-50,controls.held(&"crouch"))
 	if student.position.y > ViewSettings.SIZE.y+40:
-		_respawn()
+		_defeated()
 	else:
 		_step_encounter(dt,controls)
 	camera_x = clampf(student.position.x-345,0,maxf(0,data.world_width-ViewSettings.SIZE.x))
@@ -132,7 +144,7 @@ func _step_encounter(dt: float, controls: GameInput) -> void:
 	if controls.pressed(&"special") or controls.held(&"special"):
 		_use_special()
 	_step_shots(dt)
-	if arena and teacher.hp <= 0: _end_fight()
+	if _retry_left == 0 and arena and teacher.hp <= 0: _end_fight()
 
 
 func infected_left() -> int:
@@ -159,7 +171,7 @@ func _spawn_pair(second: bool) -> void:
 		pupils.append(Pupil.new(Vector2(data.pupil_stations[slot], floor_y), role, year))
 
 
-func _start_fight(final_fight: bool) -> void:
+func _start_fight(final_fight: bool, retry := false) -> void:
 	arena = true
 	stage = "final" if final_fight else "midfight"
 	var floor_y := data.platforms[0].position.y
@@ -167,9 +179,9 @@ func _start_fight(final_fight: bool) -> void:
 	# Starting from the platform top (middle) and from the far side of the final desk
 	# keeps each checkpoint clear of solid furniture even after a retry.
 	_checkpoint = Vector2(final_gate()+16,floor_y-3) if final_fight else data.platforms[data.mid_checkpoint_platform].position+Vector2(32,-3)
-	teacher.start(anchor,10.0 if data.is_alien and final_fight else (8.0 if final_fight else 4.0),final_fight)
+	teacher.start(anchor,ALIEN_HP if data.is_alien and final_fight else (8.0 if final_fight else 4.0),final_fight)
 	shots.clear()
-	cue_requested.emit(Sound.Cue.CHECKPOINT)
+	if not retry: cue_requested.emit(Sound.Cue.CHECKPOINT)
 	_note("Source encounter" if data.is_alien else ("Final cure" if final_fight else "Carrier sighted"),1.4)
 
 
@@ -218,12 +230,27 @@ func _use_special() -> void:
 	combat_event.emit("specials_used")
 
 
+func shield_band() -> int:
+	if not data.is_alien or stage != "final": return 0
+	if teacher.hp <= ALIEN_HP / 3: return 2
+	if teacher.hp <= ALIEN_HP * 2 / 3: return 1
+	return 0
+
+
+func weakness() -> int:
+	return (data.weakness + shield_band()) % 3
+
+
+func resistance() -> int:
+	return (data.resistance + shield_band()) % 3
+
+
 func hit_power(shot: Projectile) -> float:
 	var family := int(shot.kind)-int(Projectile.Kind.MIST)
 	var factor := 1.0
 	if family >= 0 and family < 3:
-		if family == data.weakness: factor = 1.65
-		elif family == data.resistance: factor = 0.6
+		if family == weakness(): factor = 1.65
+		elif family == resistance(): factor = 0.6
 	return shot.damage()*factor*(0.25 if teacher.guarded else 1.0)
 
 
@@ -237,7 +264,10 @@ func _strike(shot: Projectile) -> bool:
 			if pupil.hp <= 0: combat_event.emit("pupils_cured")
 			if shot.kind != Projectile.Kind.MIST: return true
 	if arena and teacher.get_instance_id() not in shot.struck and teacher.box().grow(shot.radius()).has_point(shot.position):
+		var previous_band := shield_band()
 		teacher.hp = maxf(0.0,teacher.hp-hit_power(shot))
+		if teacher.hp > 0 and previous_band != shield_band():
+			_note("Signal shifted! Try " + SPECIAL_NAMES[weakness()], 2.0)
 		shot.struck.append(teacher.get_instance_id())
 		cue_requested.emit(Sound.Cue.HIT)
 		return shot.kind != Projectile.Kind.MIST
@@ -254,10 +284,10 @@ func _step_shots(dt: float) -> void:
 				continue
 		elif student.receive_hit(shot.position):
 			shots.remove_at(i)
-			cue_requested.emit(Sound.Cue.HURT)
 			if student.hp <= 0:
-				_respawn()
+				_defeated()
 				return
+			cue_requested.emit(Sound.Cue.HURT)
 			continue
 		if shot.expired(data.world_width+30): shots.remove_at(i)
 
@@ -270,18 +300,27 @@ func _hits_furniture(point: Vector2) -> bool:
 
 func _hurt(pos: Vector2) -> bool:
 	if student.receive_hit(pos):
-		cue_requested.emit(Sound.Cue.HURT)
 		if student.hp <= 0:
-			_respawn()
+			_defeated()
 			return true
+		cue_requested.emit(Sound.Cue.HURT)
 	return false
 
 
-func _respawn() -> void:
+func _defeated() -> void:
+	_retry_left = RETRY_DELAY
+	student.hp = 0
+	shots.clear()
 	combat_event.emit("retries")
+	cue_requested.emit(Sound.Cue.DEFEAT)
+	_note("Signal lost…", RETRY_DELAY)
+
+
+func _respawn() -> void:
 	student.reset_at(_checkpoint)
 	shots.clear()
-	if arena: _start_fight(stage == "final")
+	if arena: _start_fight(stage == "final", true)
+	cue_requested.emit(Sound.Cue.RETURN)
 	_note("Back at your checkpoint",1.2)
 
 

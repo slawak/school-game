@@ -1,7 +1,7 @@
 extends Node
 ## Plays one looping score and pools independent cue voices so effects can overlap.
 
-enum Cue { SELECT, DOOR, JUMP, THROW, HIT, HURT, CHECKPOINT, ATTACK, CLEAR, FINAL }
+enum Cue { SELECT, DOOR, JUMP, THROW, HIT, HURT, CHECKPOINT, ATTACK, CLEAR, FINAL, DEFEAT, RETURN }
 
 const HALL_MUSIC: AudioStreamOggVorbis = preload("res://audio/hall.ogg")
 const CUES: Dictionary[Cue, AudioStreamOggVorbis] = {
@@ -14,6 +14,8 @@ const CUES: Dictionary[Cue, AudioStreamOggVorbis] = {
 	Cue.CHECKPOINT: preload("res://audio/checkpoint.ogg"),
 	Cue.ATTACK: preload("res://audio/attack.ogg"),
 	Cue.CLEAR: preload("res://audio/clear.ogg"),
+	Cue.DEFEAT: preload("res://audio/defeat.ogg"),
+	Cue.RETURN: preload("res://audio/return.ogg"),
 	Cue.FINAL: preload("res://audio/final.ogg"),
 }
 const VOICE_COUNT := 5
